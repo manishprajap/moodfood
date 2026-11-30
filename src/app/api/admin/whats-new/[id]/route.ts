@@ -1,95 +1,49 @@
-import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { whatsNew } from "@/db/schema";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { isAdmin } from "@/lib/cms-auth";
+import { fail, json, unauthorized } from "@/lib/cms-http";
 import { parseWhatsNewInput } from "@/app/admin/whats-new";
 
+type Ctx = { params: Promise<{ id: string }> }; // Next 14: plain object, drop Promise/await
 
-type RouteContext = { params: Promise<{ id: string }> };
+const parseId = (raw: string) => {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
 
-async function readId(context: RouteContext) {
-  const { id } = await context.params;
-  const value = Number(id);
-  return Number.isInteger(value) && value > 0 ? value : null;
-}
+// PATCH (or PUT) /api/admin/whats-new/12 -> update
+async function update(req: Request, { params }: Ctx) {
+  if (!(await isAdmin(req))) return unauthorized();
+  const id = parseId((await params).id);
+  if (!id) return fail("Invalid id.");
 
-const unauthorized = () => NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-const badId = () => NextResponse.json({ error: "Invalid update id." }, { status: 400 });
-const notFound = () => NextResponse.json({ error: "That update no longer exists." }, { status: 404 });
-
-export async function PUT(request: Request, context: RouteContext) {
-  if (!(await isAdminAuthenticated())) return unauthorized();
-  const id = await readId(context);
-  if (!id) return badId();
-
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
-  }
-
-  const parsed = parseWhatsNewInput(body);
-  if ("error" in parsed) {
-    return NextResponse.json({ error: parsed.error }, { status: 400 });
-  }
+  const parsed = parseWhatsNewInput(await req.json().catch(() => null));
+  if ("error" in parsed) return fail(parsed.error);
 
   try {
-    const db = await getDb();
-    const [existing] = await db.select({ id: whatsNew.id }).from(whatsNew).where(eq(whatsNew.id, id));
-    if (!existing) return notFound();
-
-    await db.update(whatsNew).set(parsed.data).where(eq(whatsNew.id, id));
-    const [entry] = await db.select().from(whatsNew).where(eq(whatsNew.id, id));
-    return NextResponse.json({ entry });
+    await getDb().update(whatsNew).set(parsed.data).where(eq(whatsNew.id, id));
+    const [entry] = await getDb().select().from(whatsNew).where(eq(whatsNew.id, id));
+    if (!entry) return fail("Update not found.", 404);
+    return json({ entry });
   } catch (error) {
-    console.error("Failed to update What's New entry", error);
-    return NextResponse.json({ error: "The update could not be saved." }, { status: 500 });
+    console.error("PATCH /api/admin/whats-new/[id]", error);
+    return fail("The update could not be saved.", 500);
   }
 }
+export const PATCH = update;
+export const PUT = update;
 
-// Publish / unpublish without resending the whole entry.
-export async function PATCH(request: Request, context: RouteContext) {
-  if (!(await isAdminAuthenticated())) return unauthorized();
-  const id = await readId(context);
-  if (!id) return badId();
-
-  let body: { isPublished?: unknown };
+// DELETE /api/admin/whats-new/12
+export async function DELETE(req: Request, { params }: Ctx) {
+  if (!(await isAdmin(req))) return unauthorized();
+  const id = parseId((await params).id);
+  if (!id) return fail("Invalid id.");
   try {
-    body = (await request.json()) as { isPublished?: unknown };
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
-  }
-  if (typeof body.isPublished !== "boolean") {
-    return NextResponse.json({ error: "isPublished must be true or false." }, { status: 400 });
-  }
-
-  try {
-    const db = await getDb();
-    const [existing] = await db.select({ id: whatsNew.id }).from(whatsNew).where(eq(whatsNew.id, id));
-    if (!existing) return notFound();
-
-    await db.update(whatsNew).set({ isPublished: body.isPublished }).where(eq(whatsNew.id, id));
-    const [entry] = await db.select().from(whatsNew).where(eq(whatsNew.id, id));
-    return NextResponse.json({ entry });
+    await getDb().delete(whatsNew).where(eq(whatsNew.id, id));
+    return json({ ok: true });
   } catch (error) {
-    console.error("Failed to change What's New visibility", error);
-    return NextResponse.json({ error: "The update could not be changed." }, { status: 500 });
-  }
-}
-
-export async function DELETE(_request: Request, context: RouteContext) {
-  if (!(await isAdminAuthenticated())) return unauthorized();
-  const id = await readId(context);
-  if (!id) return badId();
-
-  try {
-    const db = await getDb();
-    await db.delete(whatsNew).where(eq(whatsNew.id, id));
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Failed to delete What's New entry", error);
-    return NextResponse.json({ error: "The update could not be deleted." }, { status: 500 });
+    console.error("DELETE /api/admin/whats-new/[id]", error);
+    return fail("The update could not be deleted.", 500);
   }
 }

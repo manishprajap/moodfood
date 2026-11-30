@@ -22,6 +22,27 @@
       "when": 1795688207353,
       "tag": "0002_admin_account",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796023809851,
+      "tag": "0003_customer_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796026817689,
+      "tag": "0004_bent_captain_america",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796028557716,
+      "tag": "0005_dapper_lady_ursula",
+      "breakpoints": true
     }
   ]
 }

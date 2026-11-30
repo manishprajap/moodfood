@@ -1,0 +1,1 @@
+ALTER TABLE `orders` ADD `whatsapp_updates_opt_in` boolean DEFAULT false NOT NULL;

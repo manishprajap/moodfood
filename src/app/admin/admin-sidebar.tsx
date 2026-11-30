@@ -3,6 +3,8 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
+  HelpCircle,
+  Info,
   Layers3,
   LayoutDashboard,
   LogOut,
@@ -10,6 +12,7 @@ import {
   Receipt,
   Sparkles,
   Tag,
+  ThumbsUp,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -18,15 +21,19 @@ import type { Section } from "./types";
 type NavItem = { name: Section; icon: typeof LayoutDashboard };
 
 const workspaceItems: NavItem[] = [
-  { name: "Overview", icon: LayoutDashboard },
+  { name: "Dashboard", icon: LayoutDashboard },
   { name: "Products", icon: UtensilsCrossed },
   { name: "Categories", icon: Layers3 },
   { name: "Orders", icon: PackageCheck },
   { name: "Transactions", icon: Receipt },
   { name: "Promotions", icon: Tag },
 ];
-
-const cmsItems: NavItem[] = [{ name: "What's New", icon: Sparkles }];
+const cmsItems: NavItem[] = [
+  { name: "What's New", icon: Sparkles },
+  { name: "Why Us", icon: ThumbsUp },
+  { name: "About Us", icon: Info },
+  { name: "FAQ", icon: HelpCircle },
+];
 
 type AdminSidebarProps = {
   section: Section;
@@ -67,8 +74,14 @@ export default function AdminSidebar({ section, open, pendingOrders, onSelect, o
           <p className="mb-2 mt-9 px-3 text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#a29e92]">CMS</p>
           <nav className="grid gap-1">{cmsItems.map(renderItem)}</nav>
           <p className="mb-2 mt-9 px-3 text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#a29e92]">Shortcuts</p>
-          <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-3 text-xs font-semibold text-[#77756c] transition hover:bg-[#f7f5ef] hover:text-[#333229]"><ArrowUpRight size={16} /> View storefront</Link>
-        </div>
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 rounded-xl px-3 py-3 text-xs font-semibold text-[#77756c] transition hover:bg-[#f7f5ef] hover:text-[#333229]"
+          >
+            <ArrowUpRight size={16} /> View storefront
+          </Link>        </div>
         <div className="mt-auto border-t border-[#efebe3] p-4">
           <div className="flex items-center gap-3 rounded-xl bg-[#f7f5ef] p-3">
             <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e9e1d1] text-xs font-extrabold text-[#706747]">MF</span>

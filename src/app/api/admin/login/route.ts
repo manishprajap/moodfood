@@ -1,9 +1,11 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 import { getDb } from "@/db";
 import { admins } from "@/db/schema";
+
 import {
   adminCookieName,
   createAdminSession,
@@ -31,7 +33,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Find admin by email
+    // Find admin
     const db = getDb();
 
     const [admin] = await db
@@ -40,7 +42,6 @@ export async function POST(request: NextRequest) {
       .where(eq(admins.email, email))
       .limit(1);
 
-    // Admin not found
     if (!admin) {
       return NextResponse.json(
         {
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Verify bcrypt password
+    // Verify password
     const passwordValid = await bcrypt.compare(
       password,
       admin.passwordHash,
@@ -67,8 +68,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create secure session token
-    const token = await createAdminSession();
+    // Generate JWT token
+    const token = await createAdminSession(admin.id);
 
     // Create response
     const response = NextResponse.json(
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
       { status: 200 },
     );
 
-    // Set secure HTTP-only session cookie
+    // Secure HTTP-only cookie
     response.cookies.set({
       name: adminCookieName,
       value: token,

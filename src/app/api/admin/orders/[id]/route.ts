@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { orders } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { sendOrderConfirmedWhatsApp } from "@/lib/whatsapp";
 
 const updateSchema = z.object({
   status: z.enum(["pending", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]),
@@ -32,13 +33,35 @@ export async function PATCH(request: Request, context: RouteContext) {
     const orderId = parseId(id);
     if (orderId === null) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     const [existing] = await getDb()
-      .select({ id: orders.id })
+      .select({
+        id: orders.id,
+        status: orders.status,
+        orderNumber: orders.orderNumber,
+        customerName: orders.customerName,
+        phone: orders.phone,
+        total: orders.total,
+        whatsappUpdatesOptIn: orders.whatsappUpdatesOptIn,
+      })
       .from(orders)
       .where(eq(orders.id, orderId))
       .limit(1);
     if (!existing) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     await getDb().update(orders).set(input).where(eq(orders.id, orderId));
-    return NextResponse.json({ ok: true });
+
+    const whatsappNotification =
+      input.status === "confirmed" && existing.status !== "confirmed"
+        ? await sendOrderConfirmedWhatsApp({
+            phone: existing.phone,
+            customerName: existing.customerName,
+            orderNumber: existing.orderNumber,
+            total: existing.total,
+            optedIn: existing.whatsappUpdatesOptIn,
+          })
+        : undefined;
+    return NextResponse.json({
+      ok: true,
+      ...(whatsappNotification ? { whatsappNotification: { status: whatsappNotification } } : {}),
+    });
   } catch (error) {
     console.error("Could not update order:", error);
     return NextResponse.json({ error: "The order could not be updated." }, { status: 503 });

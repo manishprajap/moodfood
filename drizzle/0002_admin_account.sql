@@ -1,4 +1,4 @@
-CREATE TABLE `admins` (
+CREATE TABLE IF NOT EXISTS `admins` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`email` varchar(254) NOT NULL,
 	`password_hash` varchar(255) NOT NULL,

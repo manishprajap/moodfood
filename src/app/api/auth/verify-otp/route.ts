@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { customers } from "@/db/schema";
 import {
   OTP_COOKIE,
   SESSION_COOKIE,
@@ -56,14 +56,12 @@ export async function POST(request: NextRequest) {
   const databasePhone = `+91${phone}`;
   try {
     const db = getDb();
-    await db
-      .insert(customers)
-      .values({
-        phone: databasePhone,
-      })
-      .onDuplicateKeyUpdate({
-        set: { phone: databasePhone },
-      });
+    // Keep sign-in compatible with databases awaiting the customer address migration.
+    await db.execute(sql`
+      INSERT INTO customers (phone)
+      VALUES (${databasePhone})
+      ON DUPLICATE KEY UPDATE phone = VALUES(phone)
+    `);
   } catch (error) {
     console.error("Could not save verified consumer:", error);
     return NextResponse.json(

@@ -19,6 +19,7 @@ export const customers = mysqlTable(
     id: int("id").autoincrement().primaryKey(),
     name: varchar("name", { length: 120 }),
     phone: varchar("phone", { length: 16 }).notNull(),
+    address: text("address"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
   },
@@ -116,6 +117,7 @@ export const orders = mysqlTable(
       .notNull()
       .default("pending"),
     paymentMethod: varchar("payment_method", { length: 40 }).notNull().default("upi"),
+    whatsappUpdatesOptIn: boolean("whatsapp_updates_opt_in").notNull().default(false),
     subtotal: int("subtotal").notNull(),
     gstAmount: int("gst_amount").notNull().default(0),
     total: int("total").notNull(),
@@ -282,6 +284,31 @@ export const cities = mysqlTable(
     byState: index("cities_state_id_index").on(t.stateId),
   }),
 );
+
+export const customerAddresses = mysqlTable(
+  "customer_addresses",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    customerId: int("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    label: varchar("label", { length: 50 }).notNull().default("Home"),
+    addressLine1: varchar("address_line_1", { length: 200 }).notNull(),
+    addressLine2: varchar("address_line_2", { length: 200 }),
+    cityId: int("city_id").notNull(),
+    stateId: int("state_id").notNull(),
+    countryId: int("country_id").notNull(),
+    postalCode: varchar("postal_code", { length: 12 }).notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    index("customer_addresses_customer_idx").on(table.customerId),
+    index("customer_addresses_default_idx").on(table.customerId, table.isDefault),
+  ],
+);
+
 export const carts = mysqlTable(
   "carts",
   {
@@ -314,29 +341,86 @@ export const cartDetails = mysqlTable(
 );
 
 
+
+
+
+export const cmsWhyUs = mysqlTable(
+  "cms_why_us",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    title: varchar("title", { length: 150 }).notNull(),
+    description: text("description").notNull(),
+    icon: varchar("icon", { length: 50 }),
+    displayOrder: int("display_order").default(0).notNull(),
+    isActive: boolean("is_active").default(true).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [index("cms_why_us_active_idx").on(table.isActive, table.displayOrder)],
+);
+
+export const cmsAboutUs = mysqlTable(
+  "cms_about_us",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    title: varchar("title", { length: 150 }).notNull(),
+    body: text("body").notNull(),
+    imageUrl: varchar("image_url", { length: 500 }),
+    displayOrder: int("display_order").default(0).notNull(),
+    isActive: boolean("is_active").default(true).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [index("cms_about_us_active_idx").on(table.isActive, table.displayOrder)],
+);
+
+export const cmsFaq = mysqlTable(
+  "cms_faq",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    question: varchar("question", { length: 300 }).notNull(),
+    answer: text("answer").notNull(),
+    displayOrder: int("display_order").default(0).notNull(),
+    isActive: boolean("is_active").default(true).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [index("cms_faq_active_idx").on(table.isActive, table.displayOrder)],
+);
+
+
 export const whatsNew = mysqlTable(
   "whats_new",
   {
     id: int("id").autoincrement().primaryKey(),
-
     title: varchar("title", { length: 255 }).notNull(),
-
     description: text("description").notNull(),
-
     version: varchar("version", { length: 50 }),
+    releasedAt: timestamp("released_at").defaultNow().notNull(),
+    isPublished: boolean("is_published").default(true).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [index("whats_new_published_idx").on(table.isPublished, table.releasedAt)],
+);
 
+export type WhatsNewRow = typeof whatsNew.$inferSelect;
+export type CmsWhyUsRow = typeof cmsWhyUs.$inferSelect;
+export type CmsAboutUsRow = typeof cmsAboutUs.$inferSelect;
+export type CmsFaqRow = typeof cmsFaq.$inferSelect;
 
-
-    isPublished: boolean("is_published")
-      .notNull()
-      .default(true),
-
-     createdAt: timestamp("created_at").notNull().defaultNow(),
-    releasedAt: timestamp("released_at").notNull().defaultNow(),
-
+export const siteSections = mysqlTable(
+  "site_sections",
+  {
+    id: int("id", { unsigned: true }).autoincrement().primaryKey(),
+    sectionKey: varchar("section_key", { length: 40 }).notNull(), // whyUs, story, whatsNew, faq…
+    language: varchar("language", { length: 2 }).notNull().default("en"), // "en" or "hi"
+    content: json("content").notNull(),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
   },
   (table) => ({
-    releasedAtIdx: index("whats_new_released_at_idx").on(table.releasedAt),
-    createdAtIdx: index("whats_new_created_at_idx").on(table.createdAt),
-  })
+    sectionLanguage: uniqueIndex("uq_section_language").on(table.sectionKey, table.language),
+  }),
 );

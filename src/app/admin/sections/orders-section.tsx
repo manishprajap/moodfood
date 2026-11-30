@@ -18,11 +18,21 @@ export default function OrdersSection({ orders, setOrders, setError }: OrdersSec
   async function changeOrderStatus(order: OrderRecord, status: string) {
     setError("");
     try {
-      await requestJson(`/api/admin/orders/${order.id}`, {
+      const result = await requestJson<{
+        whatsappNotification?: { status: "sent" | "not_opted_in" | "not_configured" | "failed" };
+      }>(`/api/admin/orders/${order.id}`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
       setOrders((current) => current.map((entry) => (entry.id === order.id ? { ...entry, status } : entry)));
+      const notificationStatus = result.whatsappNotification?.status;
+      if (notificationStatus === "not_opted_in") {
+        setError("Order status updated, but this customer did not opt in to WhatsApp updates.");
+      } else if (notificationStatus === "not_configured") {
+        setError("Order confirmed, but WhatsApp is not configured. Set the Cloud API credentials and approved template.");
+      } else if (notificationStatus === "failed") {
+        setError("Order confirmed, but the WhatsApp notification could not be sent.");
+      }
     } catch (updateError) {
       setError(updateError instanceof Error ? updateError.message : "Order status could not be updated.");
     }

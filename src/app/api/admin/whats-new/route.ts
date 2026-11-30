@@ -1,52 +1,36 @@
-import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
-import { getDb } from "@/db";
-import { whatsNew } from "@/db/schema";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { getDb } from "@/db"; // adjust to your Drizzle client
+import { whatsNew } from "@/db/schema"; // adjust to your schema file
+import { isAdmin } from "@/lib/cms-auth"; // or your existing admin check
+import { fail, json, unauthorized } from "@/lib/cms-http";
 import { parseWhatsNewInput } from "@/app/admin/whats-new";
 
-export async function GET() {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+// GET /api/admin/whats-new -> { entries }  (all entries, including unpublished)
+export async function GET(req: Request) {
+  if (!(await isAdmin(req))) return unauthorized();
   try {
     const db = await getDb();
-    const entries = await db
-      .select()
-      .from(whatsNew)
-      .orderBy(desc(whatsNew.releasedAt), desc(whatsNew.id));
-    return NextResponse.json({ entries });
+    const entries = await db.select().from(whatsNew).orderBy(desc(whatsNew.releasedAt), desc(whatsNew.id));
+    return json({ entries });
   } catch (error) {
-    console.error("Failed to load What's New entries", error);
-    return NextResponse.json({ error: "What's New entries could not be loaded." }, { status: 500 });
+    console.error("GET /api/admin/whats-new", error);
+    return fail("What's New entries could not be loaded.", 500);
   }
 }
 
-export async function POST(request: Request) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+// POST /api/admin/whats-new -> create
+export async function POST(req: Request) {
+  if (!(await isAdmin(req))) return unauthorized();
+  const parsed = parseWhatsNewInput(await req.json().catch(() => null));
+  if ("error" in parsed) return fail(parsed.error);
 
-  let body: unknown;
+  const db = await getDb();
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
-  }
-
-  const parsed = parseWhatsNewInput(body);
-  if ("error" in parsed) {
-    return NextResponse.json({ error: parsed.error }, { status: 400 });
-  }
-
-  try {
-    const db = await getDb();
-    const [result] = await db.insert(whatsNew).values(parsed.data);
-    const [entry] = await db.select().from(whatsNew).where(eq(whatsNew.id, result.insertId));
-    return NextResponse.json({ entry }, { status: 201 });
+    const [{ insertId }] = await db.insert(whatsNew).values(parsed.data);
+    const [entry] = await db.select().from(whatsNew).where(eq(whatsNew.id, insertId));
+    return json({ entry }, 201);
   } catch (error) {
-    console.error("Failed to create What's New entry", error);
-    return NextResponse.json({ error: "The update could not be saved." }, { status: 500 });
+    console.error("POST /api/admin/whats-new", error);
+    return fail("The update could not be saved.", 500);
   }
 }

@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/catalog";
-
+export type ProfileTab = "profile" | "password";
 export type ProductFields = {
   name: string;
   slug: string;
@@ -88,13 +88,16 @@ export type TransactionRecord = {
 };
 
 export type Section =
-  | "Overview"
+  | "Dashboard"
   | "Products"
   | "Categories"
   | "Orders"
   | "Transactions"
   | "Promotions"
-  | "What's New";
+  | "What's New"
+  | "Profile"
+    | "Why Us" | "About Us" | "FAQ"
+  | "Settings";
 
 export type RequestResult<T> = T & { error?: string };
 

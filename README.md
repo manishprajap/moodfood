@@ -4,7 +4,7 @@ A bilingual-ready Mood Food storefront and administration starter built with Nex
 
 ## What is included
 
-- Responsive storefront, product categories, vegetarian/frozen filters, product details, shopping bag, 1 kg minimum, and WhatsApp order handoff.
+- Responsive storefront, product categories, vegetarian/frozen filters, product details, shopping bag, 1 kg minimum, Cash on Delivery, and Razorpay online checkout.
 - Initial menu items based on the provided menu artwork, with the supplied logo and menu graphics in `public/brand`.
 - English/Hindi switch for the primary storefront copy.
 - Protected admin sign-in and dashboard for products, orders, and promotions.
@@ -30,8 +30,11 @@ A bilingual-ready Mood Food storefront and administration starter built with Nex
 - The 1 kg minimum and 48-hour advance notice are initial defaults based on the supplied meeting notes/menu; confirm them before launch.
 - Replace the starter product photos and review product descriptions, prices, pack sizes, ingredients, allergens, and nutrition details against approved product information.
 - Configure and verify the actual WhatsApp Business number and delivery coverage.
-- Mobile OTP login currently returns an explicit “not configured” response. Connect an SMS/OTP provider before enabling customer sign-in.
-- UPI collection, GST calculation, and downloadable invoices are not connected. Confirm GST applicability, payment provider, tax rate, and invoice rules before accepting online payments.
+- Customer sign-in is required before ordering. Connect an SMS/OTP provider and set a strong `OTP_SECRET` before enabling customer sign-in in production.
+- The signed-in profile stores multiple delivery addresses using the existing countries, states, and cities lookup tables; orders use the selected saved address and update the customer's name. Apply pending migrations with `npm run db:migrate` before using address management or editable storefront content.
+- Customers can opt in to a WhatsApp order-confirmation update at checkout. Configure the WhatsApp Cloud API variables in `.env` and create an approved utility template named by `WHATSAPP_ORDER_CONFIRMATION_TEMPLATE` with body placeholders for customer name, order number, and total; notifications are sent when an order first becomes confirmed.
+- Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` to enable Razorpay online checkout; existing setups using `RAZORPAY_KEY` and `RAZORPAY_SECRET` are also supported. Cash on Delivery does not require gateway credentials. Configure Razorpay for automatic payment capture.
+- GST calculation and downloadable invoices are not connected. Confirm GST applicability, tax rate, and invoice rules before accepting orders.
 - `DATABASE_URL` and `ADMIN_SESSION_SECRET` are required for admin data management. The admin account is stored in MySQL and is provisioned by the migrations. Admin product/order/promotion APIs report setup errors instead of silently substituting in-memory data.
 
 ## Useful commands
