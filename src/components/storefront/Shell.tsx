@@ -49,6 +49,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   ];
   const sectionHref = (id: string) => pathname === "/" ? `#${id}` : `/#${id}`;
   const headerLinks = [
+    
     { href: "/products", label: t.headerNav.menu },
     { href: "/about-us", label: t.headerNav.story },
     { href: sectionHref("how"), label: t.headerNav.how },
@@ -190,7 +191,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <BrandMark homeLabel={t.aria.home} imageAlt={t.story.logoAlt} />
             <span className="awadhi-brand-copy" aria-hidden="true">
               <span className="awadhi-brand-title">Mood Food</span>
-              <span className="awadhi-brand-subtitle">The Awadhi Kitchen</span>
             </span>
           </div>
           <nav className="awadhi-primary-nav hidden items-center gap-6 text-[13px] font-semibold text-white xl:flex" aria-label="Main navigation">
