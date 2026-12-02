@@ -1,21 +1,34 @@
 "use client";
 
+import { advanceOrderHours, minimumOrderGrams } from "@/lib/catalog";
 import { useStorefront } from "../context";
 import { Reveal } from "../shared";
 
 export function Features() {
   const { t } = useStorefront();
+  const facts = [
+    {
+      value: `${minimumOrderGrams / 1000} ${t.orderFacts.minimumUnit}`,
+      label: t.menu.minimum,
+    },
+    {
+      value: `${advanceOrderHours} ${t.orderFacts.hoursUnit}`,
+      label: t.menu.orderAhead,
+    },
+    {
+      value: "UPI",
+      label: t.orderFacts.paymentAfterConfirm,
+    },
+  ];
+
   return (
-    <section className="border-y border-[#e9c46a]/50 bg-gradient-to-r from-[#fffaf0] via-[#fbefcc] to-[#fffaf0]">
-      <div className="mx-auto grid max-w-[1320px] grid-cols-2 divide-x divide-[#ded7cb] px-5 py-5 sm:px-8 md:grid-cols-4 lg:px-12">
-        {t.featureItems.map(({ number, title, caption }, i) => (
-          <Reveal key={number} delay={i * 100}>
-            <div className="group flex items-center gap-3 px-3 py-3 sm:px-5">
-              <span className="serif hidden text-xl text-[#712a82] transition duration-300 group-hover:scale-125 sm:block">{number}</span>
-              <div>
-                <p className="text-xs font-bold text-[#35153b] sm:text-sm">{title}</p>
-                <p className="mt-1 text-[10px] text-[#766b7d] sm:text-[11px]">{caption}</p>
-              </div>
+    <section className="awadhi-feature-strip">
+      <div className="awadhi-feature-strip__inner mx-auto grid max-w-[1120px] grid-cols-1 px-5 sm:px-8 lg:px-12">
+        {facts.map(({ value, label }, index) => (
+          <Reveal key={label} delay={index * 100} className="awadhi-order-fact-wrap">
+            <div className="awadhi-order-fact">
+              <strong>{value}</strong>
+              <span>{label}</span>
             </div>
           </Reveal>
         ))}

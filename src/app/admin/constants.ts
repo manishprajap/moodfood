@@ -1,11 +1,10 @@
 import type { ProductFields } from "./types";
 
-// Cuisine is intentionally fixed to Awadhi; category is selected from admin-managed categories.
 export const blankProduct: ProductFields = {
   name: "",
   slug: "",
   category: "",
-  cuisine: "Awadhi",
+  cuisine: "",
   description: "",
   price: 0,
   pack: "500 g",
@@ -15,6 +14,9 @@ export const blankProduct: ProductFields = {
   badge: null,
   image: "",
   ingredients: null,
+  storageInstructions: null,
+  allergenAdvice: null,
+  galleryImages: null,
   isActive: true,
 };
 
@@ -25,10 +27,7 @@ export const blankNutrition = {
   fatGrams: "",
 };
 
-// Suggested badges. Any badge already used on a product in the database is added automatically.
-export const suggestedBadges = ["Hot", "Bestseller", "New", "Popular", "Chef's special", "Spicy"];
 export const CUSTOM_OPTION = "__custom__";
-export const STATIC_CUISINE = "Awadhi";
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const PRODUCTS_PER_PAGE = 10;

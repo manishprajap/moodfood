@@ -32,7 +32,15 @@ export function AccountDialog() {
     try {
       const { ok, data } = await api.sendOtp(phone);
       setSent(ok);
-      setMessage(data.message ? localizeServerMessage(data.message, language) : ok ? t.accountDialog.checkPhone : t.accountDialog.sendError);
+      setMessage(
+        ok
+          ? data.demoOtp
+            ? `${t.accountDialog.developmentOtp} ${data.demoOtp}`
+            : t.accountDialog.checkPhone
+          : data.message
+            ? localizeServerMessage(data.message, language)
+            : t.accountDialog.sendError,
+      );
     } catch {
       setSent(false);
       setMessage(t.accountDialog.connectionError);

@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Clock3, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import { useStorefront } from "../context";
-import { ParticleField } from "../shared";
+import { AwadhiPot, ParticleField } from "../shared";
 import { whatsAppUrl } from "../utils";
 
 export function HeroSlider() {
-  const { t: copy } = useStorefront();
+  const { t: copy, language } = useStorefront();
   const heroSlides = copy.heroSlides;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -52,7 +52,7 @@ export function HeroSlider() {
       </div>
       <ParticleField />
 
-      <div className="mx-auto flex min-h-[400px] max-w-[1320px] flex-col justify-between px-5 pb-5 pt-8 sm:min-h-[420px] sm:px-8 sm:pt-9 lg:min-h-[430px] lg:px-12 lg:pt-9">
+      <div className="mx-auto flex min-h-[520px] max-w-[1320px] flex-col justify-between px-5 pb-8 pt-12 sm:min-h-[560px] sm:px-8 sm:pt-14 lg:min-h-[620px] lg:px-12 lg:pt-16">
         <div className="hero-stage">
           {heroSlides.map((slide, index) => {
             const isActive = index === active;
@@ -60,37 +60,40 @@ export function HeroSlider() {
             return (
               <div
                 key={slide.tag}
-                className={`hero-slide ${isActive ? "is-active" : ""}`}
+                className={`hero-slide grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(300px,0.9fr)] ${isActive ? "is-active" : ""}`}
                 role="group"
                 aria-roledescription={copy.aria.slideRole}
                 aria-label={copy.aria.slideCount.replace("{current}", String(index + 1)).replace("{total}", String(total))}
                 aria-hidden={!isActive}
               >
-                <div className="hero-copy max-w-[560px]">
-                  <div className="hero-anim mb-3 inline-flex items-center gap-2 rounded-full border border-white/40 bg-[#ffffff]/15 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm" style={{ "--d": "0.05s" } as React.CSSProperties}>
-                    <Sparkles size={13} className="text-white" />
+                <div className="hero-copy">
+                  <div className="hero-anim hero-heritage-eyebrow" style={{ "--d": "0.05s" } as React.CSSProperties}>
+                    <span className="hero-heritage-eyebrow__rule" aria-hidden="true" />
                     {slide.badge}
                   </div>
-                  <h1 className="hero-anim serif text-[clamp(2rem,4.2vw,3.7rem)] leading-[1.02] text-white" style={{ "--d": "0.15s" } as React.CSSProperties}>
+                  <h1 className="hero-anim hero-heritage-title" style={{ "--d": "0.15s" } as React.CSSProperties}>
                     {slide.lineOne}
                     <br />
-                    <span className="hero-underline relative inline-block text-[#f6dc9a]">{slide.lineTwo}</span>
+                    <span className={`hero-heritage-script ${language === "en" ? "script-accent" : ""}`}>{slide.lineTwo}</span>
                   </h1>
-                  <p className="hero-anim mt-4 max-w-[460px] text-[15px] leading-7 text-white/90 sm:text-base" style={{ "--d": "0.28s" } as React.CSSProperties}>{slide.body}</p>
+                  <p className="hero-anim hero-heritage-description" style={{ "--d": "0.28s" } as React.CSSProperties}>{slide.body}</p>
                   <div className="hero-anim mt-5 flex flex-wrap items-center gap-3" style={{ "--d": "0.4s" } as React.CSSProperties}>
                     <a
                       href={href}
                       tabIndex={isActive ? 0 : -1}
                       {...(slide.href === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="inline-flex items-center gap-3 rounded-full bg-[#ffffff] px-6 py-3.5 text-sm font-bold text-[#4a2477] transition hover:-translate-y-0.5 hover:bg-[#f6dc9a]"
+                      className="hero-heritage-primary inline-flex items-center gap-3 px-6 py-3.5 text-sm font-bold transition hover:-translate-y-0.5"
                     >
                       {slide.cta}
                       <ArrowRight size={16} />
                     </a>
-                    <a href="#how" tabIndex={isActive ? 0 : -1} className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-white transition hover:bg-[#ffffff]/15">
+                    <a href="#how" tabIndex={isActive ? 0 : -1} className="hero-heritage-secondary inline-flex items-center gap-2 px-4 py-3 text-sm font-bold transition">
                       {copy.hero.seeHow} <ArrowDown size={14} />
                     </a>
                   </div>
+                </div>
+                <div className="hero-heritage-art" aria-hidden="true">
+                  <AwadhiPot />
                 </div>
               </div>
             );

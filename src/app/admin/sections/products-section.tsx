@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CookingPot, Plus, Search } from "lucide-react";
 import ProductDialog from "../dialogs/product-dialog";
-import { PRODUCTS_PER_PAGE, suggestedBadges } from "../constants";
+import { PRODUCTS_PER_PAGE } from "../constants";
 import type { CategoryRecord, ProductRecord } from "../types";
 import { money, requestJson } from "../utils";
 import { Pencil, Trash2 } from "lucide-react";
@@ -55,14 +55,12 @@ export default function ProductsSection({ products, categories, loading, error, 
   const rangeStart = filteredProducts.length === 0 ? 0 : (currentProductPage - 1) * PRODUCTS_PER_PAGE + 1;
   const rangeEnd = Math.min(currentProductPage * PRODUCTS_PER_PAGE, filteredProducts.length);
 
-  // Badge options: suggested ones plus every badge already used in the database.
   const badgeOptions = useMemo(
-    () => [
-      ...new Set([
-        ...suggestedBadges,
-        ...products.map((product) => product.badge?.trim()).filter((value): value is string => Boolean(value)),
-      ]),
-    ],
+    () => [...new Set(products.map((product) => product.badge?.trim()).filter((value): value is string => Boolean(value)))],
+    [products],
+  );
+  const cuisineOptions = useMemo(
+    () => [...new Set(products.map((product) => product.cuisine.trim()).filter(Boolean))].sort(),
     [products],
   );
 
@@ -176,6 +174,7 @@ export default function ProductsSection({ products, categories, loading, error, 
           product={dialog.product}
           categories={categories}
           badgeOptions={badgeOptions}
+          cuisineOptions={cuisineOptions}
           error={error}
           setError={setError}
           onClose={() => setDialog(null)}

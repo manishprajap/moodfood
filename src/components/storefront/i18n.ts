@@ -1,5 +1,5 @@
-import { products, type Product } from "@/lib/catalog";
-import { productTranslations, translations } from "./translations-data";
+import type { Product } from "@/lib/catalog";
+import { translations } from "./translations-data";
 
 export { translations };
 export type Language = keyof typeof translations;
@@ -87,6 +87,7 @@ export function localizeProductText(value: string, language: Language) {
   const byLabel: Record<string, string> = {
     Kebabs: "कबाब",
     Avadhi: "अवधी",
+    "Frozen Foods": "जमे हुए खाद्य पदार्थ",
     Marinades: "मैरिनेड",
     Curries: "करी",
     Snacks: "स्नैक्स",
@@ -97,29 +98,22 @@ export function localizeProductText(value: string, language: Language) {
     Bestseller: "सबसे पसंदीदा",
     "Customer favourite": "ग्राहकों की पसंद",
     "Freezer favourite": "फ्रीज़र की पसंद",
+    Marinade: "मैरिनेड",
   };
   return byLabel[value] ?? value;
 }
 
 export function localizeProduct(product: Product, language: Language): Product {
   if (language === "en") return product;
-  const starter = products.find((candidate) => candidate.id === product.id);
-  const translated =
-    starter?.name === product.name && starter.description === product.description
-      ? productTranslations[product.id]
-      : undefined;
   return {
     ...product,
-    category: translated?.category ?? localizeProductText(product.category, language),
-    cuisine: translated?.cuisine ?? localizeProductText(product.cuisine, language),
-    badge: translated?.badge ?? (product.badge ? localizeProductText(product.badge, language) : undefined),
-    ...translated,
+    category: localizeProductText(product.category, language),
+    cuisine: localizeProductText(product.cuisine, language),
+    badge: product.badge ? localizeProductText(product.badge, language) : undefined,
   };
 }
 
 export function localizeServerMessage(message: string, language: Language) {
   if (language === "en") return message;
-  const demo = message.match(/^Demo mode: your sign-in code is (\d{4})\. It is valid for 5 minutes\.$/);
-  if (demo) return `डेमो मोड: आपका साइन-इन कोड ${demo[1]} है। यह 5 मिनट तक मान्य है।`;
   return translations.hi.apiMessages[message as keyof typeof translations.hi.apiMessages] ?? message;
 }

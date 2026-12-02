@@ -20,11 +20,32 @@ export type RazorpayPayment = {
   method?: string;
 };
 
+export type RazorpayRefund = {
+  id: string;
+  payment_id: string;
+  amount: number;
+  status: "pending" | "processed" | "failed";
+};
+
+export class RazorpayRefundHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`Razorpay refund request failed (${status}).`);
+    this.name = "RazorpayRefundHttpError";
+  }
+}
+
 function credentials(): RazorpayCredentials {
-  const keyId = process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_SECRET;
+  const keyId = (process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY)?.trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_SECRET)?.trim();
   if (!keyId || !keySecret) throw new Error("Razorpay credentials are not configured.");
   return { keyId, keySecret };
+}
+
+export function isRazorpayConfigured() {
+  return Boolean(
+    (process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY)?.trim() &&
+    (process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_SECRET)?.trim(),
+  );
 }
 
 function authorization(keyId: string, keySecret: string) {
@@ -83,4 +104,43 @@ export async function getRazorpayPayment(paymentId: string): Promise<RazorpayPay
   );
   if (!response.ok) throw new Error(`Razorpay payment lookup failed (${response.status}).`);
   return (await response.json()) as RazorpayPayment;
+}
+
+export async function createRazorpayRefund(
+  paymentId: string,
+  amountInPaise: number,
+  receipt: string,
+): Promise<RazorpayRefund> {
+  if (!Number.isSafeInteger(amountInPaise) || amountInPaise <= 0) {
+    throw new Error("Refund amount must be a positive number of paise.");
+  }
+
+  const { keyId, keySecret } = credentials();
+  const response = await fetch(
+    `https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: authorization(keyId, keySecret),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        amount: amountInPaise,
+        notes: { receipt },
+      }),
+      cache: "no-store",
+    },
+  );
+  if (!response.ok) throw new RazorpayRefundHttpError(response.status);
+
+  const refund = (await response.json()) as RazorpayRefund;
+  if (
+    !refund.id ||
+    refund.payment_id !== paymentId ||
+    refund.amount !== amountInPaise ||
+    !["pending", "processed", "failed"].includes(refund.status)
+  ) {
+    throw new Error("Razorpay returned an invalid refund.");
+  }
+  return refund;
 }

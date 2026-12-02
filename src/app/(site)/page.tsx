@@ -17,18 +17,18 @@ export default function HomePage() {
   return (
     <>
       <HeroSlider />
-      <Marquee />
       <Features />
+      <Marquee />
       <Products />
+      <About />
+      <HowItWorks />
       <BulkOrder />
+      <Cuisines />
       <WhyUs />
       <WhatsNew />
-      <HowItWorks />
-      <About />
-      <Cuisines />
-      <Testimonials />
       <FrozenBanner />
       <Faq />
+      <Testimonials />
       <CtaBanner />
     </>
   );

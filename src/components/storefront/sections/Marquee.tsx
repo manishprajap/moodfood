@@ -8,7 +8,7 @@ export function Marquee() {
   const { t, language, catalog } = useStorefront();
   const names = catalog.map((product) => localizeProduct(product, language).name);
   return (
-    <div id="mq" className="menu-marquee" role="region" aria-label={t.aria.featuredDishes}>
+    <div id="mq" className="menu-marquee" data-language={language} role="region" aria-label={t.aria.featuredDishes}>
       <p className="sr-only">{names.join(", ")}</p>
       <div className="menu-marquee__track" style={{ animation: "menu-marquee-scroll 28s linear infinite" }} aria-hidden="true">
         {[0, 1].map((group) => (

@@ -129,6 +129,9 @@ export const api = {
   products: (signal?: AbortSignal) =>
     getJson<{ products: Product[] }>("/api/products", signal).then((r) => r.products),
 
+  searchProducts: (query: string, signal?: AbortSignal) =>
+    getJson<{ products: Product[] }>(`/api/products/search?q=${encodeURIComponent(query)}`, signal).then((r) => r.products),
+
   promotions: (signal?: AbortSignal) =>
     getJson<{ promotions: Promotion[] }>("/api/promotions", signal).then((r) => r.promotions),
 
@@ -185,10 +188,11 @@ export const api = {
       verified?: boolean;
       error?: string;
       whatsappNotification?: { status: WhatsAppNotificationStatus };
+      whatsappInvoice?: { status: WhatsAppNotificationStatus };
     }>("/api/payments/razorpay/verify", payload),
 
   sendOtp: (phone: string) =>
-    postJson<{ message?: string }>("/api/auth/send-otp", { phone }),
+    postJson<{ message?: string; demoOtp?: string }>("/api/auth/send-otp", { phone }),
 
   verifyOtp: (phone: string, code: string) =>
     postJson<{ verified?: boolean; message?: string }>("/api/auth/verify-otp", { phone, code }),

@@ -207,7 +207,11 @@ export function BagDrawer() {
     setCheckoutOpen(true);
   }
 
-  function completeOrder(orderNumber: string, whatsappStatus?: WhatsAppNotificationStatus) {
+  function completeOrder(
+    orderNumber: string,
+    whatsappStatus?: WhatsAppNotificationStatus,
+    invoiceStatus?: WhatsAppNotificationStatus,
+  ) {
     setPlacedOrderNumber(orderNumber);
     setPendingPayment(null);
     setCheckoutOpen(false);
@@ -216,9 +220,9 @@ export function BagDrawer() {
     setWhatsappNotice(
       Boolean(
         whatsappUpdatesOptIn &&
-        whatsappStatus &&
-        whatsappStatus !== "sent" &&
-        whatsappStatus !== "not_opted_in",
+        [whatsappStatus, invoiceStatus].some(
+          (status) => status !== undefined && status !== "sent" && status !== "not_opted_in",
+        ),
       ),
     );
     for (const product of bagItems) updateBag(product.id, -bag[product.id]);
@@ -233,7 +237,11 @@ export function BagDrawer() {
       setError(result.data.error ? localizeServerMessage(result.data.error, language) : t.checkout.paymentFailed);
       return false;
     }
-    completeOrder(pending.orderNumber, result.data.whatsappNotification?.status);
+    completeOrder(
+      pending.orderNumber,
+      result.data.whatsappNotification?.status,
+      result.data.whatsappInvoice?.status,
+    );
     return true;
   }
 

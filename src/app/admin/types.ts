@@ -14,6 +14,9 @@ export type ProductFields = {
   badge: string | null;
   image: string;
   ingredients: string | null;
+  storageInstructions: string | null;
+  allergenAdvice: string | null;
+  galleryImages: string[] | null;
   isActive: boolean;
 };
 
@@ -27,8 +30,10 @@ export type OrderRecord = {
   deliveryAddress: string;
   requestedDeliveryAt: string;
   total: number;
+  paymentMethod: string;
   status: string;
   paymentStatus: string;
+  refundStatus: string | null;
   createdAt: string;
   items: { productName: string; quantity: number }[];
 };

@@ -9,7 +9,7 @@ export function Faq() {
   const { t } = useStorefront();
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="scroll-mt-24 mx-auto max-w-[900px] px-5 py-16 sm:px-8 sm:py-20">
+    <section id="faq" className="awadhi-faq scroll-mt-24 mx-auto max-w-[900px] px-5 py-16 sm:px-8 sm:py-20">
       <SectionHead eyebrow={t.faq.eyebrow} title={t.faq.title} />
       <div className="grid gap-3">
         {t.faq.items.map(([question, answer], index) => {

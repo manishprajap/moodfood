@@ -1,15 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowDown } from "lucide-react";
-import { products } from "@/lib/catalog";
 import { useStorefront } from "../context";
 import { Reveal } from "../shared";
 
 export function FrozenBanner() {
-  const { t, language } = useStorefront();
+  const { t, catalog } = useStorefront();
+  const frozenProduct = catalog.find((product) => product.frozen);
   return (
-    <section className="px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12">
+    <section className="awadhi-frozen-banner px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12">
       <Reveal>
         <div className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[26px] bg-[#f2eaf5]">
           <div className="absolute inset-0 grain opacity-40" />
@@ -23,10 +22,15 @@ export function FrozenBanner() {
               </a>
             </div>
             <div id="frozen-menu" className="anim-float-slow relative mx-auto aspect-[4/5] w-full max-w-[360px] rotate-1 overflow-hidden rounded-2xl shadow-[0_16px_45px_rgba(54,39,20,0.18)] transition duration-500 hover:rotate-0 hover:scale-[1.03]">
-              {language === "hi" ? (
-                <div role="img" aria-label={t.frozen.imageAlt} className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${products[2].image}')` }} />
+              {frozenProduct ? (
+                <div
+                  role="img"
+                  aria-label={t.frozen.imageAlt}
+                  className="absolute inset-0 bg-cover bg-center"
+                  style={{ backgroundImage: `url('${frozenProduct.image}')` }}
+                />
               ) : (
-                <Image src="/brand/frozen-menu.png" alt={t.frozen.imageAlt} width={720} height={900} className="h-auto w-full" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#e7dfee] to-[#f8f4fa]" aria-hidden="true" />
               )}
               <div className="absolute right-3 top-3 animate-pulse rounded-full bg-white px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-[#358090] shadow">{t.frozen.comingSoon}</div>
             </div>

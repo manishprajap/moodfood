@@ -33,7 +33,7 @@ export function WhyUs() {
   return (
     <section
       id="why"
-      className="scroll-mt-24 bg-gradient-to-b from-[#fffaf0] via-[#fbefcc] to-[#fffaf0]"
+      className="awadhi-why-us scroll-mt-24 bg-gradient-to-b from-[#fffaf0] via-[#fbefcc] to-[#fffaf0]"
     >
       <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         <SectionHead
@@ -49,7 +49,7 @@ export function WhyUs() {
             return (
               <div
                 key={`${reason.title}-${index}`}
-                className="rounded-[24px] border border-[#e9c46a]/40 bg-[#ffffff]/80 p-6 text-center"
+                className="awadhi-why-card rounded-[24px] border border-[#e9c46a]/40 bg-[#ffffff]/80 p-6 text-center"
               >
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#5b2a91] to-[#8a5cc4] text-[#f6dc9a] ring-4 ring-[#e9c46a]/30">
                   <Icon size={22} />

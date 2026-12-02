@@ -7,7 +7,6 @@ import {
   CUSTOM_OPTION,
   IMAGE_TYPES,
   MAX_IMAGE_BYTES,
-  STATIC_CUISINE,
   blankNutrition,
   blankProduct,
 } from "../constants";
@@ -20,24 +19,27 @@ type ProductDialogProps = {
   product: ProductRecord | null;
   categories: CategoryRecord[];
   badgeOptions: string[];
+  cuisineOptions: string[];
   error: string;
   setError: (message: string) => void;
   onClose: () => void;
   onSaved: (product: ProductRecord, isEdit: boolean) => void;
 };
 
-export default function ProductDialog({ product, categories, badgeOptions, error, setError, onClose, onSaved }: ProductDialogProps) {
+export default function ProductDialog({ product, categories, badgeOptions, cuisineOptions, error, setError, onClose, onSaved }: ProductDialogProps) {
   const [productForm, setProductForm] = useState<ProductFields>(() =>
     product
       ? {
           ...product,
-          cuisine: STATIC_CUISINE,
           image: product.image ?? "",
           badge: product.badge ?? null,
           ingredients: product.ingredients ?? null,
+          storageInstructions: product.storageInstructions ?? null,
+          allergenAdvice: product.allergenAdvice ?? null,
         }
-      : { ...blankProduct, category: categories[0]?.name ?? "", cuisine: STATIC_CUISINE },
+      : { ...blankProduct, category: categories[0]?.name ?? "", cuisine: cuisineOptions[0] ?? "" },
   );
+  const [galleryDraft, setGalleryDraft] = useState(() => product?.galleryImages?.join("\n") ?? "");
   const [nutritionDraft, setNutritionDraft] = useState(() =>
     product?.nutrition
       ? {
@@ -114,9 +116,12 @@ export default function ProductDialog({ product, categories, badgeOptions, error
         method: product ? "PUT" : "POST",
         body: JSON.stringify({
           ...productForm,
-          cuisine: STATIC_CUISINE,
           image: productForm.image,
           badge: productForm.badge?.trim() || null,
+          galleryImages: galleryDraft
+            .split(/\r?\n/)
+            .map((image) => image.trim())
+            .filter(Boolean),
           nutrition,
         }),
       });
@@ -158,10 +163,20 @@ export default function ProductDialog({ product, categories, badgeOptions, error
           </Field>
 
           <Field label="Cuisine">
-            <select value={STATIC_CUISINE} disabled className={inputClass}>
-              <option value="Awadhi">Awadhi</option>
-            </select>
-            <p className="text-[10px] text-[#8b887e]">Cuisine is fixed to Awadhi.</p>
+            <>
+              <input
+                required
+                maxLength={80}
+                list="product-cuisine-options"
+                value={productForm.cuisine}
+                onChange={(event) => setProductForm({ ...productForm, cuisine: event.target.value })}
+                className={inputClass}
+                placeholder="e.g. Awadhi"
+              />
+              <datalist id="product-cuisine-options">
+                {cuisineOptions.map((item) => <option key={item} value={item} />)}
+              </datalist>
+            </>
           </Field>
 
           <Field label="Price (INR)"><input type="number" min="1" step="1" required value={productForm.price || ""} onChange={(event) => setProductForm({ ...productForm, price: Number(event.target.value) })} className={inputClass} placeholder="325" /></Field>
@@ -230,6 +245,18 @@ export default function ProductDialog({ product, categories, badgeOptions, error
 
           <Field label="Short description" full><textarea rows={2} required value={productForm.description} onChange={(event) => setProductForm({ ...productForm, description: event.target.value })} className={`${inputClass} resize-y`} placeholder="Tell people what makes it lovely." /></Field>
           <Field label="Ingredients (optional)" full><textarea rows={2} value={productForm.ingredients ?? ""} onChange={(event) => setProductForm({ ...productForm, ingredients: event.target.value || null })} className={`${inputClass} resize-y`} placeholder="Add approved ingredient details." /></Field>
+          <Field label="Storage & cooking instructions (optional)" full><textarea rows={2} value={productForm.storageInstructions ?? ""} onChange={(event) => setProductForm({ ...productForm, storageInstructions: event.target.value || null })} className={`${inputClass} resize-y`} placeholder="Add approved storage and cooking instructions." /></Field>
+          <Field label="Allergen advice (optional)" full><textarea rows={2} value={productForm.allergenAdvice ?? ""} onChange={(event) => setProductForm({ ...productForm, allergenAdvice: event.target.value || null })} className={`${inputClass} resize-y`} placeholder="Add approved allergen advice." /></Field>
+          <Field label="Additional product images (optional)" full>
+            <textarea
+              rows={3}
+              maxLength={5000}
+              value={galleryDraft}
+              onChange={(event) => setGalleryDraft(event.target.value)}
+              className={`${inputClass} resize-y`}
+              placeholder="One uploaded image path or HTTP(S) URL per line (up to 10)"
+            />
+          </Field>
 
           <p className="text-[10px] font-bold text-[#545147] sm:col-span-2">Verified nutrition values per pack (optional)</p>
           <Field label="Calories (kcal)"><input type="number" min="0" step="0.1" value={nutritionDraft.caloriesKcal} onChange={(event) => setNutritionDraft({ ...nutritionDraft, caloriesKcal: event.target.value })} className={inputClass} placeholder="Leave blank until verified" /></Field>

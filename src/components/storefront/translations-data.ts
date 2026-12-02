@@ -2,69 +2,6 @@ export type Language = "en" | "hi";
 
 export const LANGUAGES: Language[] = ["en", "hi"];
 
-export type ProductTranslation = {
-  name: string;
-  category: string;
-  cuisine: string;
-  description: string;
-  badge?: string;
-};
-
-// Hindi product content, keyed by product slug
-export const productTranslations: Partial<Record<string, ProductTranslation>> = {
-  "haryali-kebab": {
-    name: "हरियाली कबाब",
-    category: "कबाब",
-    cuisine: "खास व्यंजन",
-    description: "जड़ी-बूटियों का स्वाद, हल्का धुआँदारपन और भरपूर हरियाली।",
-    badge: "सबसे पसंदीदा",
-  },
-  "chicken-tikka-chapata": {
-    name: "चिकन टिक्का चपाता",
-    category: "कबाब",
-    cuisine: "मुग़लई",
-    description: "धुएँदार, नरम चिकन टिक्का — असली तंदूरी स्वाद के साथ।",
-    badge: "ग्राहकों की पसंद",
-  },
-  "awadhi-shammi": {
-    name: "अवधी शामी मटन",
-    category: "कबाब",
-    cuisine: "लखनवी",
-    description: "लखनवी अंदाज़ का क्लासिक कबाब — अंदर से नरम और स्वाद से भरपूर।",
-    badge: "फ्रीज़र की पसंद",
-  },
-  "mini-veg-cutlets": {
-    name: "मिनी वेज कटलेट",
-    category: "स्नैक्स",
-    cuisine: "खास व्यंजन",
-    description: "कुरकुरे, छोटे कटलेट — साथ मिलकर खाने के लिए (या अकेले भी)।",
-  },
-  "andhra-chicken-marinade": {
-    name: "आंध्रा चिकन मैरिनेड",
-    category: "मैरिनेड",
-    cuisine: "आंध्रा",
-    description: "आंध्रा के खास स्वाद वाला तीखा और मसालेदार मैरिनेड।",
-  },
-  "mughlai-chicken-curry": {
-    name: "मुग़लई चिकन करी",
-    category: "करी",
-    cuisine: "मुग़लई",
-    description: "धीमी आंच पर पकी आरामदायक करी, परिवार के डिनर के लिए।",
-  },
-  "bhutta-kebab": {
-    name: "भुट्टा कबाब",
-    category: "कबाब",
-    cuisine: "खास व्यंजन",
-    description: "मकई की मिठास, गरम मसाले और सुनहरा, मज़ेदार स्वाद।",
-  },
-  "rustic-chicken-seekh": {
-    name: "देसी चिकन सीख",
-    category: "कबाब",
-    cuisine: "खास व्यंजन",
-    description: "देसी अंदाज़ के सीख कबाब — पैन या ग्रिल में जल्दी तैयार।",
-  },
-};
-
 // UI strings per language.
 export const translations = {
   en: {
@@ -79,6 +16,26 @@ export const translations = {
     navStory: "Our story",
     navNew: "What's new",
     navOrderNow: "Order now",
+    headerNav: {
+      menu: "Menu",
+      story: "The Awadh Story",
+      how: "How it works",
+      order: "Order",
+      faq: "FAQ",
+      bag: "Bag",
+      kg: "kg",
+      search: {
+        label: "Search products",
+        placeholder: "Search dishes, ingredients...",
+        loading: "Searching menu...",
+        noResults: "No products match that search.",
+        error: "Product search is unavailable. Please try again.",
+        clear: "Clear search",
+        close: "Close search",
+        resultsInMenu: "Showing the selected product in the menu.",
+        showAll: "Show all products",
+      },
+    },
     account: "Account",
     profile: {
       title: "Profile",
@@ -320,12 +277,12 @@ how: {
     accountDialog: {
       welcome: "Welcome to Mood Food",
       signInDescription: "Sign in with your mobile number to place and track orders.",
-      enterCode: "Enter the 4-digit code sent to +91 {phone}.",
+      enterCode: "Enter the 4-digit verification code for +91 {phone}.",
       mobile: "Mobile number",
       mobilePlaceholder: "10-digit mobile number",
       sendCode: "Send code",
       sending: "Sending...",
-      codeAgreement: "By continuing, you agree to receive a one-time code by SMS.",
+      codeAgreement: "A one-time verification code is required to continue.",
       codeLabel: "Verification code",
       verify: "Verify",
       verifying: "Verifying...",
@@ -335,7 +292,8 @@ how: {
       signedInAs: "Signed in as",
       signedInMessage: "You are now signed in.",
       continue: "Continue",
-      checkPhone: "We sent a code to your phone.",
+      checkPhone: "Check your phone for the verification code.",
+      developmentOtp: "Development OTP (no message was sent):",
       sendError: "Could not send the code. Please try again.",
       connectionError: "Connection problem. Please try again.",
       invalidCode: "That code is not correct. Please try again.",
@@ -361,7 +319,10 @@ how: {
       description: "Explore freshly prepared favourites for every occasion.",
       veg: "Vegetarian",
       frozen: "Frozen",
-      preview: "Showing a preview of the latest menu.",
+      loading: "Loading menu…",
+      error: "The menu could not be loaded. Please try again later.",
+      noProducts: "There are no products available right now.",
+      allCategories: "All",
       empty: "No dishes match these filters.",
       clearFilters: "Clear filters",
       frozenTag: "Frozen",
@@ -383,6 +344,8 @@ how: {
       fresh: "Fresh",
       pack: "Pack:",
       ingredients: "Ingredients:",
+      storageInstructions: "Storage & cooking:",
+      allergenAdvice: "Allergen advice:",
       nutrition: "Nutrition:",
       calories: "kcal",
       protein: "g protein",
@@ -473,28 +436,11 @@ how: {
       orderAhead: "Order ahead for a smooth experience",
     },
 
-    featureItems: [
-      {
-        number: "01",
-        title: "Freshly Prepared",
-        caption: "Fresh food, made daily",
-      },
-      {
-        number: "02",
-        title: "Quality Ingredients",
-        caption: "Only the best ingredients",
-      },
-      {
-        number: "03",
-        title: "Easy Ordering",
-        caption: "Order in just a few clicks",
-      },
-      {
-        number: "04",
-        title: "Made With Love",
-        caption: "Delicious food, every time",
-      },
-    ],
+    orderFacts: {
+      minimumUnit: "KG",
+      hoursUnit: "HRS",
+      paymentAfterConfirm: "Pay after confirming",
+    },
     bulkIntro: "Hello Mood Food! I would like to place a bulk order.",
     requestedDate: "Requested Delivery Date",
     deliveryTime: "Delivery Time",
@@ -509,6 +455,8 @@ how: {
       title: "Make Every Occasion Delicious",
       description:
         "Planning a party, office gathering, family celebration, or special event? Let us prepare delicious food for your guests.",
+      calloutTitle: "Hosting a mehfil?",
+      calloutText: "Bring the warmth of an Awadhi feast to your next celebration.",
       deliveryDetails: "Delivery Details",
       name: "Your Name",
       mobile: "Mobile Number",
@@ -540,6 +488,26 @@ how: {
     navStory: "हमारी कहानी",
     navNew: "नया क्या है",
     navOrderNow: "अभी ऑर्डर करें",
+    headerNav: {
+      menu: "मेन्यू",
+      story: "अवध की कहानी",
+      how: "कैसे काम करता है",
+      order: "ऑर्डर",
+      faq: "सवाल-जवाब",
+      bag: "बैग",
+      kg: "किलो",
+      search: {
+        label: "उत्पाद खोजें",
+        placeholder: "व्यंजन, सामग्री खोजें...",
+        loading: "मेन्यू खोज रहे हैं...",
+        noResults: "इस खोज से कोई उत्पाद नहीं मिला।",
+        error: "उत्पाद खोज उपलब्ध नहीं है। फिर से प्रयास करें।",
+        clear: "खोज साफ़ करें",
+        close: "खोज बंद करें",
+        resultsInMenu: "चुना हुआ उत्पाद मेन्यू में दिख रहा है।",
+        showAll: "सभी उत्पाद दिखाएँ",
+      },
+    },
     account: "खाता",
     profile: {
       title: "प्रोफ़ाइल",
@@ -660,33 +628,18 @@ how: {
     },
   ],
 },
-    featureItems: [
-      {
-        number: "01",
-        title: "ताज़ा तैयार भोजन",
-        caption: "हर दिन ताज़ा खाना",
-      },
-      {
-        number: "02",
-        title: "बेहतरीन सामग्री",
-        caption: "केवल अच्छी गुणवत्ता",
-      },
-      {
-        number: "03",
-        title: "आसान ऑर्डर",
-        caption: "कुछ ही क्लिक में ऑर्डर",
-      },
-      {
-        number: "04",
-        title: "प्यार से बनाया",
-        caption: "हर बार स्वादिष्ट भोजन",
-      },
-    ],
+    orderFacts: {
+      minimumUnit: "किलो",
+      hoursUnit: "घंटे",
+      paymentAfterConfirm: "पुष्टि के बाद भुगतान",
+    },
     bulk: {
       eyebrow: "बल्क और कैटरिंग ऑर्डर",
       title: "हर खास मौके को स्वादिष्ट बनाएं",
       description:
         "पार्टी, ऑफिस मीटिंग, पारिवारिक समारोह या किसी खास कार्यक्रम की तैयारी कर रहे हैं? अपने मेहमानों के लिए स्वादिष्ट भोजन हमसे तैयार करवाएं।",
+      calloutTitle: "दावत की मेज़बानी?",
+      calloutText: "अपनी अगली दावत में अवधी दावत की गर्मजोशी शामिल करें।",
       deliveryDetails: "डिलीवरी की जानकारी",
       name: "आपका नाम",
       mobile: "मोबाइल नंबर",
@@ -794,12 +747,12 @@ how: {
     accountDialog: {
       welcome: "मूड फ़ूड में आपका स्वागत है",
       signInDescription: "ऑर्डर देने और ट्रैक करने के लिए मोबाइल नंबर से साइन इन करें।",
-      enterCode: "+91 {phone} पर भेजा गया 4 अंकों का कोड दर्ज करें।",
+      enterCode: "+91 {phone} के लिए 4 अंकों का सत्यापन कोड दर्ज करें।",
       mobile: "मोबाइल नंबर",
       mobilePlaceholder: "10 अंकों का मोबाइल नंबर",
       sendCode: "कोड भेजें",
       sending: "भेजा जा रहा है...",
-      codeAgreement: "आगे बढ़कर, आप SMS से एक बार का कोड पाने के लिए सहमत हैं।",
+      codeAgreement: "आगे बढ़ने के लिए एक बार का सत्यापन कोड आवश्यक है।",
       codeLabel: "सत्यापन कोड",
       verify: "सत्यापित करें",
       verifying: "सत्यापित हो रहा है...",
@@ -809,7 +762,8 @@ how: {
       signedInAs: "इस नंबर से साइन इन:",
       signedInMessage: "आप साइन इन हो गए हैं।",
       continue: "आगे बढ़ें",
-      checkPhone: "हमने आपके फ़ोन पर कोड भेजा है।",
+      checkPhone: "सत्यापन कोड के लिए अपना फ़ोन देखें।",
+      developmentOtp: "डेवलपमेंट OTP (कोई संदेश नहीं भेजा गया):",
       sendError: "कोड नहीं भेजा जा सका। कृपया फिर कोशिश करें।",
       connectionError: "कनेक्शन में समस्या है। कृपया फिर कोशिश करें।",
       invalidCode: "कोड सही नहीं है। कृपया फिर कोशिश करें।",
@@ -835,7 +789,10 @@ how: {
       description: "हर मौके के लिए ताज़ा तैयार पसंदीदा व्यंजन देखें।",
       veg: "शाकाहारी",
       frozen: "फ्रोज़न",
-      preview: "नवीनतम मेन्यू का प्रीव्यू दिखाया जा रहा है।",
+      loading: "मेन्यू लोड हो रहा है…",
+      error: "मेन्यू लोड नहीं हो सका। कृपया बाद में फिर कोशिश करें।",
+      noProducts: "अभी कोई उत्पाद उपलब्ध नहीं है।",
+      allCategories: "सभी",
       empty: "इन फ़िल्टर से कोई व्यंजन मेल नहीं खाता।",
       clearFilters: "फ़िल्टर हटाएं",
       frozenTag: "फ्रोज़न",
@@ -857,6 +814,8 @@ how: {
       fresh: "ताज़ा",
       pack: "पैक:",
       ingredients: "सामग्री:",
+      storageInstructions: "स्टोरेज और पकाने की विधि:",
+      allergenAdvice: "एलर्जेन सलाह:",
       nutrition: "पोषण:",
       calories: "kcal",
       protein: "g प्रोटीन",
@@ -999,30 +958,4 @@ export type TranslationKey = {
 // Safe lookup helper
 export function t(language: Language, key: TranslationKey): string {
   return translations[language][key];
-}
-
-// Returns product text in the chosen language, falling back to the original
-export function localizeProduct<
-  P extends {
-    slug: string;
-    name: string;
-    category: string;
-    cuisine: string;
-    description: string;
-    badge?: string;
-  },
->(product: P, language: Language): P {
-  if (language !== "hi") return product;
-
-  const tr = productTranslations[product.slug];
-  if (!tr) return product;
-
-  return {
-    ...product,
-    name: tr.name ?? product.name,
-    category: tr.category ?? product.category,
-    cuisine: tr.cuisine ?? product.cuisine,
-    description: tr.description ?? product.description,
-    badge: tr.badge ?? product.badge,
-  };
 }

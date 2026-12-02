@@ -32,16 +32,16 @@ export function BulkOrder() {
   }
 
   return (
-    <section id="order" className="scroll-mt-24 bg-[#fbf8f2] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-      <div className="mx-auto max-w-[1320px]">
+    <section id="order" className="awadhi-bulk-section scroll-mt-24 bg-[#fbf8f2] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+      <div className="awadhi-bulk-order mx-auto max-w-[1320px]">
         <Reveal className="mb-10 max-w-2xl">
           <p className="eyebrow mb-3 text-[10px] font-bold uppercase tracking-[0.19em] text-[#712a82]">{t.bulk.eyebrow}</p>
           <h2 className="serif text-4xl leading-[1.06] text-[#35153b] sm:text-5xl">{t.bulk.title}</h2>
           <p className="mt-4 text-sm leading-6 text-[#766b7d]">{t.bulk.description}</p>
         </Reveal>
 
-        <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="rounded-3xl border border-[#e9e1ef] bg-white p-5 sm:p-7">
+        <form onSubmit={submit} className="awadhi-bulk-form grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="awadhi-bulk-fields rounded-3xl border border-[#e9e1ef] bg-white p-5 sm:p-7">
             <h3 className="serif mb-6 text-2xl text-[#35153b]">{t.bulk.deliveryDetails}</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -75,15 +75,14 @@ export function BulkOrder() {
             <p className="mt-5 text-[11px] leading-5 text-[#766b7d]">{t.bulk.payment}</p>
           </div>
 
-          <div className="group relative min-h-[420px] overflow-hidden rounded-3xl border border-[#e9e1ef] bg-[#35153b] sm:min-h-[520px] lg:min-h-0">
-            <div role="img" aria-label={t.bulk.imageAlt} className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=1400&q=90')" }} />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#35153b]/70 via-transparent to-transparent" aria-hidden="true" />
-            <span className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#4a2477]">
-              <Sparkles size={13} /> {t.bulk.eyebrow}
-            </span>
+          <div className="awadhi-bulk-aside relative min-h-[320px] overflow-hidden rounded-3xl sm:min-h-[360px] lg:min-h-0">
+            <span className="awadhi-bulk-aside__icon" aria-hidden="true"><Sparkles size={18} /></span>
+            <p className="eyebrow">{t.bulk.eyebrow}</p>
+            <h3 className="serif">{t.bulk.calloutTitle}</h3>
+            <p className="awadhi-bulk-aside__text">{t.bulk.calloutText}</p>
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="awadhi-bulk-submit lg:col-span-2">
             {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
             <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#712a82] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#35153b]">
               {t.bulk.sendRequest} <ArrowUpRight size={16} />

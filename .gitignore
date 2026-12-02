@@ -42,3 +42,4 @@ next-env.d.ts
 .next.zip
 .next/
 node_modules/
+/public.zip

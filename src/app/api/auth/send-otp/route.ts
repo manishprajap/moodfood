@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
+import { lte } from "drizzle-orm";
+import { getDb } from "@/db";
+import { otpChallenges } from "@/db/schema";
 import {
-  OTP_COOKIE,
   OTP_TTL_SECONDS,
-  createChallenge,
   generateOtp,
+  hashOtp,
   isOtpSecretConfigured,
   isValidIndianMobile,
 } from "@/lib/otp";
 
-const NOT_CONFIGURED =
-  "Mobile OTP delivery is not configured yet. Please contact us on WhatsApp to place an order.";
+const PRODUCTION_DELIVERY_NOT_CONFIGURED =
+  "OTP delivery is not configured. Configure an SMS provider for production sign-in.";
 
 export async function POST(request: Request) {
   let phone = "";
@@ -27,32 +29,47 @@ export async function POST(request: Request) {
     );
   }
 
-  // There is no SMS provider, so the code can only be shown in demo/dev mode.
-  // In production, set OTP_DEMO_MODE=true to keep showing it, or plug an SMS
-  // provider into the marked spot below.
-  const demoMode =
-    process.env.NODE_ENV !== "production" || process.env.OTP_DEMO_MODE === "true";
-
-  if (!demoMode || !isOtpSecretConfigured()) {
-    return NextResponse.json({ message: NOT_CONFIGURED }, { status: 503 });
+  if (!isOtpSecretConfigured()) {
+    return NextResponse.json(
+      { message: "OTP_SECRET is not configured for sign-in." },
+      { status: 503 },
+    );
   }
 
-  const otp = generateOtp(); // random 4-digit code, e.g. "1234"
+  if (process.env.NODE_ENV !== "development") {
+    return NextResponse.json(
+      { message: PRODUCTION_DELIVERY_NOT_CONFIGURED },
+      { status: 503 },
+    );
+  }
 
-  // --- Plug an SMS provider in here later: send `otp` to +91${phone} ---
-  console.log(`[OTP] +91${phone} -> ${otp}`);
+  const otp = generateOtp();
+  const databasePhone = `+91${phone}`;
+  const otpHash = hashOtp(phone, otp);
+  const expiresAt = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
 
-  const response = NextResponse.json({
-    message: `Demo mode: your sign-in code is ${otp}. It is valid for 5 minutes.`,
-  });
+  try {
+    const db = getDb();
+    await db
+      .delete(otpChallenges)
+      .where(lte(otpChallenges.expiresAt, new Date()));
+    await db
+      .insert(otpChallenges)
+      .values({ phone: databasePhone, otpHash, expiresAt, attempts: 0 })
+      .onDuplicateKeyUpdate({ set: { otpHash, expiresAt, attempts: 0 } });
 
-  response.cookies.set(OTP_COOKIE, createChallenge(phone, otp), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: OTP_TTL_SECONDS,
-  });
-
-  return response;
+    return NextResponse.json({
+      message: "Development OTP generated. No message was sent.",
+      demoOtp: otp,
+    });
+  } catch (error) {
+    console.error("Could not save development OTP challenge:", error);
+    return NextResponse.json(
+      {
+        message:
+          "Could not start sign-in. Please ensure MySQL is running and the database migrations are applied.",
+      },
+      { status: 503 },
+    );
+  }
 }

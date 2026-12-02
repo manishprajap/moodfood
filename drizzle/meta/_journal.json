@@ -43,6 +43,27 @@
       "when": 1796028557716,
       "tag": "0005_dapper_lady_ursula",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796034859964,
+      "tag": "0006_strong_mysterio",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1796130819434,
+      "tag": "0007_wooden_gamora",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1796132732066,
+      "tag": "0008_eminent_firebird",
+      "breakpoints": true
     }
   ]
 }

@@ -39,7 +39,7 @@ export function WhatsNew() {
   return (
     <section
       id="whats-new"
-      className="scroll-mt-24 mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12"
+      className="awadhi-whats-new scroll-mt-24 mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12"
     >
       <SectionHead
         eyebrow={t.whatsNew?.eyebrow ?? ""}

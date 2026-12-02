@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
+import { otpChallenges } from "@/db/schema";
 import {
-  OTP_COOKIE,
+  OTP_MAX_ATTEMPTS,
   SESSION_COOKIE,
   SESSION_TTL_SECONDS,
-  checkChallenge,
   createSession,
+  isOtpSecretConfigured,
   isValidIndianMobile,
+  matchesOtpHash,
 } from "@/lib/otp";
 
 export async function POST(request: NextRequest) {
@@ -28,42 +30,68 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const challenge = request.cookies.get(OTP_COOKIE)?.value;
-  if (!challenge) {
+  if (!isOtpSecretConfigured()) {
     return NextResponse.json(
-      { verified: false, message: "This code has expired. Please request a new one." },
-      { status: 401 },
-    );
-  }
-
-  let valid = false;
-  try {
-    valid = checkChallenge(challenge, phone, code);
-  } catch {
-    return NextResponse.json(
-      { verified: false, message: "Sign-in is not configured yet. Please use WhatsApp." },
+      { verified: false, message: "Sign-in is not configured yet. Please try again later." },
       { status: 503 },
-    );
-  }
-
-  if (!valid) {
-    return NextResponse.json(
-      { verified: false, message: "That code isn't correct or has expired." },
-      { status: 401 },
     );
   }
 
   const databasePhone = `+91${phone}`;
   try {
     const db = getDb();
-    // Keep sign-in compatible with databases awaiting the customer address migration.
-    await db.execute(sql`
-      INSERT INTO customers (phone)
-      VALUES (${databasePhone})
-      ON DUPLICATE KEY UPDATE phone = VALUES(phone)
-    `);
+    const verification = await db.transaction(async (transaction) => {
+      const [challenge] = await transaction
+        .select()
+        .from(otpChallenges)
+        .where(eq(otpChallenges.phone, databasePhone))
+        .limit(1)
+        .for("update");
+
+      if (!challenge) return "expired";
+      if (challenge.expiresAt.getTime() <= Date.now()) {
+        await transaction.delete(otpChallenges).where(eq(otpChallenges.id, challenge.id));
+        return "expired";
+      }
+      if (challenge.attempts >= OTP_MAX_ATTEMPTS) {
+        await transaction.delete(otpChallenges).where(eq(otpChallenges.id, challenge.id));
+        return "locked";
+      }
+      if (!matchesOtpHash(phone, code, challenge.otpHash)) {
+        const attempts = challenge.attempts + 1;
+        if (attempts >= OTP_MAX_ATTEMPTS) {
+          await transaction.delete(otpChallenges).where(eq(otpChallenges.id, challenge.id));
+          return "locked";
+        }
+        await transaction
+          .update(otpChallenges)
+          .set({ attempts })
+          .where(eq(otpChallenges.id, challenge.id));
+        return "invalid";
+      }
+
+      await transaction.execute(sql`
+        INSERT INTO customers (phone)
+        VALUES (${databasePhone})
+        ON DUPLICATE KEY UPDATE phone = VALUES(phone)
+      `);
+      await transaction.delete(otpChallenges).where(eq(otpChallenges.id, challenge.id));
+      return "valid";
+    });
+
+    if (verification !== "valid") {
+      const message = verification === "expired"
+        ? "This code has expired. Please request a new one."
+        : verification === "locked"
+          ? "Too many incorrect attempts. Please request a new code."
+          : "That code isn't correct. Please try again.";
+      return NextResponse.json(
+        { verified: false, message },
+        { status: 401 },
+      );
+    }
   } catch (error) {
-    console.error("Could not save verified consumer:", error);
+    console.error("Could not verify OTP or save verified consumer:", error);
     return NextResponse.json(
       {
         verified: false,
@@ -74,7 +102,6 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.json({ verified: true, message: "You're signed in." });
-  response.cookies.delete(OTP_COOKIE); // one-time use
   response.cookies.set(SESSION_COOKIE, createSession(phone), {
     httpOnly: true,
     sameSite: "lax",

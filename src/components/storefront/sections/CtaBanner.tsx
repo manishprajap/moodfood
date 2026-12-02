@@ -8,7 +8,7 @@ import { whatsAppUrl } from "../utils";
 export function CtaBanner() {
   const { t } = useStorefront();
   return (
-    <section className="mx-auto max-w-[1320px] px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12">
+    <section className="awadhi-cta-banner mx-auto max-w-[1320px] px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12">
       <Reveal>
         <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#4a2477] via-[#6a3aa2] to-[#8a5cc4] px-6 py-11 text-white sm:px-10 sm:py-14 lg:px-16">
           <div className="absolute -right-10 -top-24 h-72 w-72 rounded-full border-[1px] border-white/20" />

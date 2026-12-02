@@ -1,5 +1,40 @@
 import type { Metadata } from "next";
+import {
+  Cinzel,
+  Cinzel_Decorative,
+  Libre_Caslon_Text,
+  Pinyon_Script,
+} from "next/font/google";
 import "./globals.css";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-cinzel",
+  display: "swap",
+});
+
+const cinzelDecorative = Cinzel_Decorative({
+  subsets: ["latin"],
+  weight: ["400", "700", "900"],
+  variable: "--font-cinzel-decorative",
+  display: "swap",
+});
+
+const libreCaslon = Libre_Caslon_Text({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-libre-caslon",
+  display: "swap",
+});
+
+const pinyonScript = Pinyon_Script({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-pinyon",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Mood Food — Quick food for easy life",
@@ -25,7 +60,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={`${cinzel.variable} ${cinzelDecorative.variable} ${libreCaslon.variable} ${pinyonScript.variable}`}>{children}</body>
     </html>
   );
 }

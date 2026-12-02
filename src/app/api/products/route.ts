@@ -21,6 +21,9 @@ export async function GET() {
         badge: products.badge,
         image: products.image,
         ingredients: products.ingredients,
+        storageInstructions: products.storageInstructions,
+        allergenAdvice: products.allergenAdvice,
+        galleryImages: products.galleryImages,
         nutrition: products.nutrition,
       })
       .from(products)

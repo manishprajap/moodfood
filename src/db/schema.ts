@@ -26,6 +26,22 @@ export const customers = mysqlTable(
   (table) => [uniqueIndex("customers_phone_unique").on(table.phone)],
 );
 
+export const otpChallenges = mysqlTable(
+  "otp_challenges",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    phone: varchar("phone", { length: 16 }).notNull(),
+    otpHash: varchar("otp_hash", { length: 64 }).notNull(),
+    expiresAt: datetime("expires_at", { mode: "date" }).notNull(),
+    attempts: int("attempts").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("otp_challenges_phone_unique").on(table.phone),
+    index("otp_challenges_expires_idx").on(table.expiresAt),
+  ],
+);
+
 export const categories = mysqlTable(
   "categories",
   {
@@ -73,6 +89,9 @@ export const products = mysqlTable(
     badge: varchar("badge", { length: 80 }),
     image: varchar("image", { length: 500 }).notNull(),
     ingredients: text("ingredients"),
+    storageInstructions: text("storage_instructions"),
+    allergenAdvice: text("allergen_advice"),
+    galleryImages: json("gallery_images").$type<string[] | null>(),
     nutrition: json("nutrition").$type<{
       caloriesKcal: number;
       proteinGrams: number;

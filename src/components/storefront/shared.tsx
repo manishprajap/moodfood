@@ -263,3 +263,63 @@ export function SectionHead({ eyebrow, title, text }: { eyebrow: string; title: 
     </div>
   );
 }
+
+export function HeritageArchitecture() {
+  return (
+    <svg className="heritage-architecture" viewBox="0 0 640 540" fill="none" aria-hidden="true">
+      <circle cx="320" cy="355" r="220" fill="#6F1425" fillOpacity=".42" />
+      <g stroke="#D8B75D" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M35 540V405h70v-44h42v44h54v-85c0-63 56-112 119-164 63 52 119 101 119 164v85h54v-44h42v44h70v135" strokeWidth="3" />
+        <path d="M96 540V315c0-72 88-130 224-207 136 77 224 135 224 207v225" strokeWidth="3" />
+        <path d="M126 540V319c0-57 83-111 194-174 111 63 194 117 194 174v221" strokeWidth="2.5" />
+        <path d="M190 540V355c0-45 52-78 130-126 78 48 130 81 130 126v185" strokeWidth="3" />
+        <path d="M224 540V382c0-31 34-57 96-96 62 39 96 65 96 96v158" strokeWidth="2.5" />
+        <path d="M251 540V408c0-25 26-44 69-72 43 28 69 47 69 72v132" strokeWidth="2" />
+        <path d="M95 426h95m260 0h95M96 454h94m260 0h94" strokeWidth="2" />
+        <path d="M260 146c20-22 40-35 60-47 20 12 40 25 60 47h-120Zm12 0v19m96-19v19m-96 0h96" strokeWidth="2.5" />
+        <path d="M320 99V76m-5 0a5 5 0 1 0 10 0 5 5 0 0 0-10 0Z" strokeWidth="2" />
+        <path d="M38 540v-83c0-12 8-20 17-28 9 8 17 16 17 28v83m513 0v-83c0-12 8-20 17-28 9 8 17 16 17 28v83" strokeWidth="2" />
+        <path d="M113 540v-67c0-10 6-16 13-22 7 6 13 12 13 22v67m372 0v-67c0-10 6-16 13-22 7 6 13 12 13 22v67" strokeWidth="2" />
+        <path d="M145 540v-58c0-9 5-15 12-21 7 6 12 12 12 21v58m302 0v-58c0-9 5-15 12-21 7 6 12 12 12 21v58" strokeWidth="2" />
+        <path d="M187 278l-23-8m-8 22-24-5m291-9 23-8m8 22 24-5M194 250l-16-15m284 15 16-15" strokeWidth="2" />
+        <path d="M144 540h352" strokeWidth="4" />
+      </g>
+      <g fill="#D8B75D">
+        <circle cx="320" cy="411" r="10" />
+        <circle cx="120" cy="285" r="4" />
+        <circle cx="520" cy="285" r="4" />
+        <path d="m44 255 13-25 13 25-13 25-13-25Zm526 0 13-25 13 25-13 25-13-25Z" />
+      </g>
+      <path d="M57 280v50m526-50v50" stroke="#D8B75D" strokeDasharray="3 7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function AwadhiPot() {
+  return (
+    <svg className="hero-heritage-pot" viewBox="0 0 500 620" fill="none" aria-hidden="true">
+      <circle cx="250" cy="362" r="205" fill="#6A1731" fillOpacity=".42" />
+      <g stroke="#D8B75D" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M77 620V288c0-77 59-142 173-220 114 78 173 143 173 220v332" strokeWidth="3" />
+        <path d="M97 620V290c0-64 54-122 153-190 99 68 153 126 153 190v330" strokeWidth="2" />
+        <path d="M77 288c16-15 25-32 31-50 17 10 34 12 53 6 8-20 21-33 40-40 14-17 30-28 49-31 19 3 35 14 49 31 19 7 32 20 40 40 19 6 36 4 53-6 6 18 15 35 31 50" strokeWidth="2.5" />
+        <path d="M105 295c14-12 21-25 27-40 15 8 30 9 44 3 8-16 18-27 34-32 11-13 23-21 40-23 17 2 29 10 40 23 16 5 26 16 34 32 14 6 29 5 44-3 6 15 13 28 27 40" strokeWidth="1.5" />
+        <path d="M150 225l-20-21m240 21 20-21m-218-2-12-27m202 27 12-27m-161 7-5-31m130 31 5-31m-80 23v-37" strokeWidth="2" />
+        <path d="M238 190v-27m-6 0a6 6 0 1 0 12 0 6 6 0 0 0-12 0Z" strokeWidth="2" />
+        <path d="M132 364c38-20 78-30 118-30s80 10 118 30M112 401c44-21 90-32 138-32s94 11 138 32" strokeWidth="1.5" />
+        <path d="M250 393c-14-18-14-35 0-51 14-16 14-32 0-49m-27 86c-11-14-11-27 0-40m54 40c11-14 11-27 0-40" strokeWidth="2.5" />
+        <path d="M210 446c0-12 18-22 40-22s40 10 40 22v13H210v-13Z" fill="#B56C4B" strokeWidth="3" />
+        <path d="M192 459h116l-13 23H205l-13-23Z" fill="#9E593D" strokeWidth="3" />
+        <path d="M207 482h86l35 107c9 28-14 46-78 46s-87-18-78-46l35-107Z" fill="#A85F43" strokeWidth="3" />
+        <path d="M207 482c25 12 61 12 86 0m-110 44c43 19 91 19 134 0m-142 39c49 20 101 20 150 0m-145 39c45 17 95 17 140 0" strokeWidth="2" />
+        <path d="M170 620h160" strokeWidth="3" />
+        <path d="M51 404v-92m398 92v-92m-6 0 6-14 6 14m-408 0 6-14 6 14" strokeWidth="2" />
+        <path d="M118 252v-28m264 28v-28" strokeDasharray="3 7" strokeWidth="1.5" />
+      </g>
+      <g fill="#D8B75D">
+        <circle cx="250" cy="393" r="9" />
+        <path d="m45 225 12-22 12 22-12 22-12-22Zm386 0 12-22 12 22-12 22-12-22Z" />
+      </g>
+    </svg>
+  );
+}

@@ -35,6 +35,18 @@ export const productInput = z.object({
     .max(500)
     .refine(isValidProductImage, "Use an HTTP(S) image URL or upload an image."),
   ingredients: z.string().max(5000).nullable(),
+  storageInstructions: z.string().max(2000).nullable(),
+  allergenAdvice: z.string().max(2000).nullable(),
+  galleryImages: z
+    .array(
+      z
+        .string()
+        .trim()
+        .max(500)
+        .refine(isValidProductImage, "Use an HTTP(S) image URL or uploaded image."),
+    )
+    .max(10)
+    .nullable(),
   nutrition: z
     .object({
       caloriesKcal: z.number().nonnegative().max(10000),
