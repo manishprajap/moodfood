@@ -78,7 +78,7 @@ export function BulkOrder() {
           <div className="awadhi-bulk-aside relative min-h-[320px] overflow-hidden rounded-3xl sm:min-h-[360px] lg:min-h-0">
             <span className="awadhi-bulk-aside__icon" aria-hidden="true"><Sparkles size={18} /></span>
             <p className="eyebrow">{t.bulk.eyebrow}</p>
-            <h3 className="serif">{t.bulk.calloutTitle}</h3>
+            <h3 className="serif whitespace-nowrap">{t.bulk.calloutTitle}</h3>
             <p className="awadhi-bulk-aside__text">{t.bulk.calloutText}</p>
           </div>
 

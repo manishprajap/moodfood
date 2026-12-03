@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Leaf, Minus, Plus, Snowflake } from "lucide-react";
+import { ArrowUpRight, Leaf, Minus, Plus, Utensils } from "lucide-react";
 import { formatPrice } from "@/lib/catalog";
 import { useStorefront } from "../context";
 import { localizeProduct, localizeProductText } from "../i18n";
@@ -10,15 +10,19 @@ import { d } from "../utils";
 
 export function Products() {
   const {
-    t, language, catalog, catalogLoading, catalogError, productSearchResults, setProductSearchResults,
+    t, language, catalog, categories: configuredCategories, catalogLoading, catalogError, productSearchResults, setProductSearchResults,
     bag, updateBag, flyToBag, setDetailProduct,
   } = useStorefront();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [vegetarianOnly, setVegetarianOnly] = useState(false);
-  const [frozenOnly, setFrozenOnly] = useState(false);
+  const [nonVegetarianOnly, setNonVegetarianOnly] = useState(false);
   const categories = useMemo(
-    () => [...new Set(catalog.map((product) => product.category.trim()).filter(Boolean))].sort(),
-    [catalog],
+    () => {
+      const productCategories = new Set(catalog.map((product) => product.category.trim()));
+      return [...new Set(configuredCategories.map((category) => category.trim()))]
+        .filter((category) => category && productCategories.has(category));
+    },
+    [catalog, configuredCategories],
   );
 
   const visibleProducts = useMemo(
@@ -26,12 +30,12 @@ export function Products() {
       const source = productSearchResults ?? catalog;
       return source.filter(
         (product) =>
-          (productSearchResults !== null || activeCategory === null || product.category === activeCategory) &&
+          (productSearchResults !== null || activeCategory === null || product.category.trim() === activeCategory) &&
           (productSearchResults !== null || !vegetarianOnly || product.vegetarian) &&
-          (productSearchResults !== null || !frozenOnly || product.frozen),
+          (productSearchResults !== null || !nonVegetarianOnly || !product.vegetarian),
       );
     },
-    [activeCategory, catalog, frozenOnly, productSearchResults, vegetarianOnly],
+    [activeCategory, catalog, nonVegetarianOnly, productSearchResults, vegetarianOnly],
   );
 
   return (
@@ -71,11 +75,11 @@ export function Products() {
             </button>
             <button
               type="button"
-              onClick={() => setFrozenOnly(!frozenOnly)}
-              aria-pressed={frozenOnly}
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-[11px] font-bold transition duration-200 active:scale-95 ${frozenOnly ? "border-[#507a8a] bg-[#507a8a] text-white" : "border-[#e9e1ef] text-[#51465a] hover:bg-white"}`}
+              onClick={() => setNonVegetarianOnly(!nonVegetarianOnly)}
+              aria-pressed={nonVegetarianOnly}
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-[11px] font-bold transition duration-200 active:scale-95 ${nonVegetarianOnly ? "border-[#a44939] bg-[#a44939] text-white" : "border-[#e9e1ef] text-[#51465a] hover:bg-white"}`}
             >
-              <Snowflake size={13} className={frozenOnly ? "animate-spin" : ""} style={{ animationDuration: "6s" }} /> {t.menu.frozen}
+              <Utensils size={13} /> {t.menu.nonVegetarian}
             </button>
           </div>
         </div>
@@ -95,7 +99,7 @@ export function Products() {
               setProductSearchResults(null);
               setActiveCategory(null);
               setVegetarianOnly(false);
-              setFrozenOnly(false);
+              setNonVegetarianOnly(false);
             }}
           >
             {t.headerNav.search.showAll}
@@ -114,14 +118,14 @@ export function Products() {
             <button
               type="button"
               className="font-bold text-[#712a82] underline underline-offset-2"
-              onClick={() => { setProductSearchResults(null); setVegetarianOnly(false); setFrozenOnly(false); setActiveCategory(null); }}
+              onClick={() => { setProductSearchResults(null); setVegetarianOnly(false); setNonVegetarianOnly(false); setActiveCategory(null); }}
             >
               {t.menu.clearFilters}
             </button>
           )}
         </div>
       ) : (
-        <div key={`${activeCategory}-${vegetarianOnly}-${frozenOnly}`} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div key={`${activeCategory}-${vegetarianOnly}-${nonVegetarianOnly}`} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {visibleProducts.map((product, index) => {
             const display = localizeProduct(product, language);
             return (
@@ -134,12 +138,7 @@ export function Products() {
                       role="img"
                       aria-label={`${display.name} ${language === "hi" ? "का व्यंजन" : "dish"}`}
                     />
-                    <div className="heritage-product-art__shade" aria-hidden="true" />
-                    <div className="heritage-product-art__pattern" aria-hidden="true" />
-                    <div className="heritage-product-medallion" aria-hidden="true">
-                      <span className="heritage-product-monogram display-serif">{display.name.charAt(0)}</span>
-                      <span className="heritage-product-caption">Dish photograph</span>
-                    </div>
+
                     {display.badge && <span className="heritage-product-ribbon">{display.badge}</span>}
                     {product.frozen && <span className="heritage-product-frozen">{t.menu.frozenTag}</span>}
                     <button

@@ -44,7 +44,7 @@ export function About() {
                 />
               </Reveal>
               <Reveal delay={150} className="heritage-panel__copy">
-                <p className="heritage-panel__eyebrow"><span aria-hidden="true" />{t.story.eyebrow}<span className="heritage-panel__urdu" aria-hidden="true">اودھ</span></p>
+                <p className="heritage-panel__eyebrow"><span aria-hidden="true" />{t.story.eyebrow}</p>
                 <h2 className="heritage-panel__title">{item.title}</h2>
                 <p className="heritage-panel__paragraph">{item.body}</p>
               </Reveal>
@@ -62,7 +62,7 @@ export function About() {
           <StoryArtwork imageUrl={safeImageUrl(t.story.image, FALLBACK_IMAGE)} label={t.story.imageAlt} stamp={t.story.stamp} />
         </Reveal>
         <Reveal delay={150} className="heritage-panel__copy">
-          <p className="heritage-panel__eyebrow"><span aria-hidden="true" />{t.story.eyebrow}<span className="heritage-panel__urdu" aria-hidden="true">اودھ</span></p>
+          <p className="heritage-panel__eyebrow"><span aria-hidden="true" />{t.story.eyebrow}</p>
           <h2 className="heritage-panel__title">{t.story.title} <span className="heritage-panel__script">{t.story.emphasized}</span></h2>
           <p className="heritage-panel__paragraph">{t.story.paragraphOne}</p>
           <p className="heritage-panel__paragraph">{t.story.paragraphTwo}</p>

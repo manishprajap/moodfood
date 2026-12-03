@@ -1,6 +1,7 @@
 
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 export const adminCookieName = "moodfood_admin";
 
@@ -16,6 +17,18 @@ function sessionSecret(): Uint8Array {
   }
 
   return new TextEncoder().encode(secret);
+}
+
+/**
+ * Get admin token from the incoming HTTP request.
+ * connection() prevents prerendering before accessing cookies.
+ */
+async function getAdminToken(): Promise<string | null> {
+  await connection();
+
+  const cookieStore = await cookies();
+
+  return cookieStore.get(adminCookieName)?.value ?? null;
 }
 
 /**
@@ -38,32 +51,15 @@ export async function createAdminSession(adminId: number | string) {
  * Verify admin authentication from HTTP-only cookie.
  */
 export async function isAdminAuthenticated(): Promise<boolean> {
-  const cookieStore = await cookies();
-
-  const token = cookieStore.get(adminCookieName)?.value;
-
-  if (!token) {
-    return false;
-  }
-
-  try {
-    const { payload } = await jwtVerify(token, sessionSecret(), {
-      algorithms: ["HS256"],
-    });
-
-    return payload.role === "admin" && !!payload.sub;
-  } catch {
-    return false;
-  }
+  const adminId = await getAuthenticatedAdminId();
+  return adminId !== null;
 }
 
 /**
  * Return authenticated admin ID.
  */
 export async function getAuthenticatedAdminId(): Promise<string | null> {
-  const cookieStore = await cookies();
-
-  const token = cookieStore.get(adminCookieName)?.value;
+  const token = await getAdminToken();
 
   if (!token) {
     return null;
@@ -88,6 +84,8 @@ export async function getAuthenticatedAdminId(): Promise<string | null> {
  * Clear admin session cookie.
  */
 export async function clearAdminSession() {
+  await connection();
+
   const cookieStore = await cookies();
 
   cookieStore.delete(adminCookieName);

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Mail, Menu, Phone, Search, ShoppingBag, Truck, UserRound, X } from "lucide-react";
+import { Mail, Menu, Phone, Search, ShoppingBag, Truck, X } from "lucide-react";
 import { advanceOrderHours, formatPrice, minimumOrderGrams, type Product } from "@/lib/catalog";
 import { api } from "@/lib/storefront-api";
 import { useStorefront } from "./context";
@@ -24,7 +24,7 @@ import { AccountDialog } from "./AccountDialog";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const {
-    t, language, setLanguage, promotion, bagCount, bagGrams, bagRing, bagButtonRef,
+    t, language, setLanguage, promotion, bagCount, bagRing, bagButtonRef,
     setBagOpen, setAccountOpen, signedInPhone, setProductSearchResults,
   } = useStorefront();
   const pathname = usePathname();
@@ -49,17 +49,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
   ];
   const sectionHref = (id: string) => pathname === "/" ? `#${id}` : `/#${id}`;
   const headerLinks = [
-    
-    { href: "/products", label: t.headerNav.menu },
-    { href: "/about-us", label: t.headerNav.story },
-    { href: sectionHref("how"), label: t.headerNav.how },
+    { href: "/why-us", label: t.navWhy },
+    { href: "/products", label: t.navProduct },
+    { href: "/cuisines", label: t.navCuisines },
     { href: sectionHref("order"), label: t.headerNav.order },
-    { href: sectionHref("faq"), label: t.headerNav.faq },
+    { href: "/about-us", label: t.navStory },
   ];
   const current = (href: string) => (pathname === href ? "page" : undefined);
-  const bagWeightKg = new Intl.NumberFormat(language === "hi" ? "hi-IN" : "en-IN", {
-    maximumFractionDigits: 1,
-  }).format(bagGrams / 1000);
   const normalizedSearchQuery = searchQuery.trim();
   const showSearchResults = searchOpen && normalizedSearchQuery.length >= 2;
   const currentSearch = searchState.query === normalizedSearchQuery
@@ -166,33 +162,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <a href={contact.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-bold transition hover:text-[#7a4cb0]" aria-label={t.aria.facebook}>
               <FacebookIcon /> <span className="hidden sm:inline">Facebook</span>
             </a>
-            <div className="awadhi-topbar-tools hidden items-center gap-2 xl:flex">
-              {signedInPhone ? (
-                <Link href="/profile" aria-label={t.profile.title} className="awadhi-topbar-control">
-                  <UserRound size={13} />
-                </Link>
-              ) : (
-                <button type="button" onClick={() => setAccountOpen(true)} aria-label={t.account} className="awadhi-topbar-control">
-                  <UserRound size={13} />
-                </button>
-              )}
-              <button type="button" onClick={() => setLanguage(language === "en" ? "hi" : "en")} aria-label={t.switchLanguage} className="awadhi-topbar-control">
-                {language === "en" ? "हिन्दी" : "English"}
-              </button>
-            </div>
           </div>
         </div>
       </div>
 
       {/* Header */}
       <header className="awadhi-header sticky top-0 z-30 border-b border-[#c6a15b]/45 bg-[#2d1119]/98 shadow-[0_8px_24px_rgba(45,17,25,0.16)] backdrop-blur-md">
-        <div className="awadhi-header-inner mx-auto flex h-[82px] max-w-[1320px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <div className="awadhi-brand-lockup">
-            <BrandMark homeLabel={t.aria.home} imageAlt={t.story.logoAlt} />
-            <span className="awadhi-brand-copy" aria-hidden="true">
-              <span className="awadhi-brand-title">Mood Food</span>
-            </span>
-          </div>
+        <div className="awadhi-header-inner mx-auto flex h-[138px] max-w-[1320px] items-center justify-between px-5 sm:px-8 lg:px-12">
+   <div className="awadhi-brand-lockup">
+  <BrandMark homeLabel={t.aria.home} imageAlt={t.story.logoAlt} />
+
+  <div className="awadhi-brand-text">
+    <span className="awadhi-brand-name">
+      MOOD FOOD
+    </span>
+  </div>
+
+  <span className="awadhi-header-fssai">
+    <FssaiMark label={t.aria.fssaiLicense} size={106} />
+  </span>
+</div>
           <nav className="awadhi-primary-nav hidden items-center gap-6 text-[13px] font-semibold text-white xl:flex" aria-label="Main navigation">
             {headerLinks.map((link) => (
               <Link
@@ -296,16 +285,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
           <div className="awadhi-header-actions flex items-center gap-2">
-            <a
-              href={whatsAppUrl(t.whatsapp.hello)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="awadhi-header-whatsapp hidden items-center gap-2 border border-[#c6a15b]/60 px-4 py-2.5 text-sm font-semibold text-[#f0d8a1] transition hover:bg-[#f0d8a1] hover:text-[#2d1039] xl:inline-flex"
-              aria-label={t.aria.chatWhatsApp}
-            >
-              <WhatsAppIcon size={15} />
-              <span>WhatsApp</span>
-            </a>
+           
+            {signedInPhone ? (
+              <Link href="/profile" className="awadhi-header-control hidden xl:inline-flex">
+                {t.headerNav.profile}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAccountOpen(true)}
+                className="awadhi-header-control hidden xl:inline-flex"
+              >
+                {t.headerNav.login}
+              </button>
+            )}
             <button
               ref={bagButtonRef}
               type="button"
@@ -316,12 +309,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span key={bagRing} className={`grid place-items-center ${bagRing ? "anim-bag-ring" : ""}`}>
                 <ShoppingBag size={15} strokeWidth={2} />
               </span>
-              <span className="awadhi-header-bag__label">{t.headerNav.bag} · {bagWeightKg} {t.headerNav.kg}</span>
+              <span className="awadhi-header-bag__label">{t.headerNav.bag} {bagCount}</span>
               {bagCount > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#4a2477] px-1 text-[10px] font-bold text-white">
-                  {bagCount}
-                </span>
+                <span className="awadhi-header-bag__count">{bagCount}</span>
               )}
+            </button>
+
+             <button
+              type="button"
+              onClick={() => setLanguage(language === "en" ? "hi" : "en")}
+              aria-label={t.switchLanguage}
+              className="awadhi-header-control hidden xl:inline-flex"
+            >
+              {language === "en" ? "हिन्दी" : "English"}
             </button>
             <button
               type="button"
@@ -342,7 +342,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
             <div className="awadhi-mobile-nav__more grid gap-1 border-t border-[#dfc98f]/30 pt-2">
-              {navLinks.filter((link) => link.href !== "/products" && link.href !== "/about-us").map((link) => (
+              {navLinks.filter((link) => !headerLinks.some((headerLink) => headerLink.href === link.href)).map((link) => (
                 <Link key={link.href} className="rounded-lg px-3 py-2.5" href={link.href} aria-current={current(link.href)} onClick={() => setMenuOpen(false)}>
                   {link.label}
                 </Link>
@@ -352,7 +352,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <WhatsAppIcon size={15} /> WhatsApp
             </a>
             <button className="rounded-lg px-3 py-2.5 text-left" onClick={() => { setMenuOpen(false); setAccountOpen(true); }}>
-              {signedInPhone ? t.profile.title : t.account}
+              {signedInPhone ? t.headerNav.profile : t.headerNav.login}
             </button>
             <button className="rounded-lg px-3 py-2.5 text-left" onClick={() => setLanguage(language === "en" ? "hi" : "en")} aria-label={t.switchLanguage}>
               {language === "en" ? "हिन्दी" : "English"}

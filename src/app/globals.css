@@ -1,5 +1,4 @@
 @import "tailwindcss";
-
 :root {
   --ink: #26191b;
   --muted: #766468;
@@ -228,7 +227,76 @@ h2.serif {
   pointer-events: none;
   animation: banner-particles 10s ease-in-out infinite alternate;
 }
+.awadhi-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
+.awadhi-brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+/* Main brand name */
+.awadhi-brand-name {
+  font-family: 'Bodoni Moda', 'Didot', 'Times New Roman', serif;
+  font-size: clamp(25px, 2.5vw, 35px);
+  font-weight: 500;
+  letter-spacing: -1.2px;
+  line-height: 1.05;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  color: #fff8ed;
+
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+/* Awadhi subtitle */
+.awadhi-brand-tagline {
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 4px;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  color: #d8bd82;
+}
+
+/* Hover effect */
+.awadhi-brand-text:hover .awadhi-brand-name {
+  color: #f6dc9a;
+  text-shadow: 0 2px 12px rgba(246, 220, 154, 0.2);
+}
+
+.awadhi-header-fssai {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .awadhi-brand-lockup {
+    gap: 7px;
+  }
+
+  .awadhi-brand-name {
+    font-size: 23px;
+    letter-spacing: -0.8px;
+  }
+
+  .awadhi-brand-tagline {
+    font-size: 8px;
+    letter-spacing: 2.5px;
+  }
+}
 .how-section {
   position: relative;
   isolation: isolate;
@@ -542,7 +610,7 @@ h2.serif {
   position: relative;
   justify-self: center;
   width: min(100%, 420px);
-  height: 460px;
+  height: 200px;
   overflow: hidden;
   border: 2px solid #d9b752;
   border-radius: 48% 48% 0 0 / 32% 32% 0 0;
@@ -564,6 +632,27 @@ h2.serif {
 .hero-heritage-art__pattern {
   position: absolute;
   inset: 0;
+}
+
+.hero-heritage-art__slide {
+  position: absolute;
+  inset: 0;
+  background-color: #35143c;
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.hero-heritage-art__slide::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(32, 13, 35, 0.78));
+  content: "";
+}
+
+.hero-heritage-art__slide.is-active {
+  opacity: 1;
 }
 
 .hero-heritage-art__photo {
@@ -615,12 +704,16 @@ h2.serif {
   right: 0;
   bottom: 24px;
   left: 0;
+  overflow: hidden;
+  padding: 0 24px;
   color: #e6ca82;
   font-family: var(--font-cinzel), Georgia, serif;
   font-size: 11px;
   letter-spacing: 0.26em;
   text-align: center;
+  text-overflow: ellipsis;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
 }
 
 
@@ -1459,7 +1552,7 @@ h2.serif {
   inset: 10px 10px 3px;
   overflow: hidden;
   border: 1px solid rgba(198, 161, 91, 0.7);
-  border-radius: 48% 48% 0 0 / 35% 35% 0 0;
+  /* border-radius: 48% 48% 0 0 / 35% 35% 0 0; */
 }
 
 .heritage-product-photo {
@@ -1737,8 +1830,8 @@ h2.serif {
 
 .awadhi-brand-lockup > a {
   display: flex;
-  width: 58px;
-  height: 58px;
+  width: 135px;
+  height: 108px;
   flex: none;
   align-items: center;
   justify-content: center;
@@ -1746,8 +1839,42 @@ h2.serif {
 
 .awadhi-brand-lockup img {
   width: auto;
-  height: 54px;
+  height: 108px;
   object-fit: contain;
+}
+
+.awadhi-brand-name {
+  color: #f7f0e9;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+
+.awadhi-header-fssai {
+  display: inline-flex;
+  align-items: center;
+}
+
+.awadhi-header-control {
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(215, 185, 111, 0.4);
+  border-radius: 9999px;
+  padding: 0 16px;
+  color: #f0d8a1;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.awadhi-header-control:hover {
+  background: rgba(215, 185, 111, 0.12);
+  color: #ffe6a4;
 }
 
 .awadhi-brand-copy {
@@ -1782,11 +1909,9 @@ h2.serif {
 
 .awadhi-primary-nav a {
   color: #e9e1e4;
-  font-family: var(--font-cinzel), Georgia, serif;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .awadhi-primary-nav a:hover,
@@ -2032,6 +2157,10 @@ h2.serif {
   font-size: 13px;
 }
 
+.awadhi-header-bag__count {
+  display: none;
+}
+
 .awadhi-mobile-nav a,
 .awadhi-mobile-nav button {
   color: #f7f0e9;
@@ -2045,6 +2174,30 @@ h2.serif {
 
 .awadhi-mobile-nav__more {
   margin-top: 6px;
+}
+
+@media (min-width: 640px) and (max-width: 1279px) {
+  .awadhi-header-inner {
+    height: 100px;
+  }
+
+  .awadhi-brand-lockup > a {
+    width: 84px;
+    height: 72px;
+  }
+
+  .awadhi-brand-lockup img {
+    height: 72px;
+  }
+
+  .awadhi-brand-name {
+    font-size: 15px;
+  }
+
+  .awadhi-header-fssai svg {
+    width: 86px;
+    height: auto;
+  }
 }
 
 @media (max-width: 639px) {
@@ -2065,6 +2218,15 @@ h2.serif {
 
   .awadhi-brand-lockup img {
     height: 46px;
+  }
+
+  .awadhi-brand-name {
+    display: none;
+  }
+
+  .awadhi-header-fssai svg {
+    width: 72px;
+    height: auto;
   }
 
   .awadhi-brand-title {
@@ -2094,6 +2256,22 @@ h2.serif {
   .awadhi-header-bag__label {
     display: none;
   }
+
+  .awadhi-header-bag__count {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    display: grid;
+    min-width: 18px;
+    height: 18px;
+    place-items: center;
+    border-radius: 9999px;
+    background: #4a2477;
+    padding: 0 4px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+  }
 }
 
 .awadhi-shell {
@@ -2102,7 +2280,7 @@ h2.serif {
 
 .awadhi-topbar {
   border-color: rgba(215, 187, 120, 0.26);
-  background: #161019;
+  background: #222d0c;
   color: #e9d7b4;
 }
 
@@ -2172,7 +2350,7 @@ h2.serif {
 
 .hero-heritage-art {
   display: block;
-  width: min(100%, 500px);
+  width: min(100%, 400px);
   height: auto;
   aspect-ratio: 500 / 620;
   overflow: visible;
@@ -2321,28 +2499,29 @@ h2.serif {
 }
 
 .awadhi-feature-strip {
-  position: relative;
+  display: flex;
+  align-items: start;
   overflow: hidden;
-  border-block: 1px solid rgba(225, 194, 125, 0.38);
-  background-color: #2b1039;
-  background-image:
+  /* border-block: 1px solid rgba(225, 194, 125, 0.38); */
+  /* background-color: #2b1039; */
+  /* background-image:
     radial-gradient(circle at center, transparent 0 6px, rgba(225, 194, 125, 0.12) 6.5px 7px, transparent 7.5px),
     repeating-linear-gradient(45deg, transparent 0 18px, rgba(225, 194, 125, 0.075) 18.5px 19.5px, transparent 20px 36px),
-    repeating-linear-gradient(-45deg, transparent 0 18px, rgba(225, 194, 125, 0.075) 18.5px 19.5px, transparent 20px 36px);
-  background-size: 32px 32px, 48px 83px, 48px 83px;
+    repeating-linear-gradient(-45deg, transparent 0 18px, rgba(225, 194, 125, 0.075) 18.5px 19.5px, transparent 20px 36px); */
+  /* background-size: 32px 32px, 48px 83px, 48px 83px; */
 }
 
 .awadhi-feature-strip__inner {
   width: min(650px, calc(100% - 48px));
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-left: clamp(24px, 5vw, 68px);
+  /* margin-left: clamp(24px, 5vw, 68px); */
   margin-right: auto;
-  padding-block: clamp(2.5rem, 5vw, 4rem);
+  /* padding-block: clamp(2.5rem, 5vw, 4rem); */
 }
 
 .awadhi-order-fact-wrap {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   min-width: 0;
   border-right: 1px solid rgba(230, 206, 156, 0.3);
 }
@@ -2353,10 +2532,9 @@ h2.serif {
 
 .awadhi-order-fact {
   display: flex;
-  align-items: center;
-  gap: clamp(10px, 1.4vw, 20px);
-  min-height: 90px;
-  padding-inline: clamp(12px, 1.5vw, 22px);
+  align-items:flex-start;
+  gap: clamp(0px, 1vw, 10px);
+  min-height: 40px;
 }
 
 .awadhi-order-fact strong {
@@ -2867,7 +3045,7 @@ h2.serif {
 
 @media (max-width: 1023px) {
   .hero-heritage-art {
-    width: min(78vw, 360px);
+    width: min(70vw, 300px);
     margin: 2rem auto 0;
   }
 

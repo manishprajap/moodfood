@@ -25,6 +25,7 @@ type StorefrontContextValue = {
   t: SiteTranslation;
   /** Active products loaded from /api/products. */
   catalog: Product[];
+  categories: string[];
   catalogLoading: boolean;
   catalogError: boolean;
   productSearchResults: Product[] | null;
@@ -69,11 +70,12 @@ export function StorefrontProvider({ children }: { children: React.ReactNode }) 
 
   // Explicit annotations keep everything below strictly typed,
   // even if useApi still returns `any` for its data.
-  const apiProducts = productsState.data as Product[] | null;
+  const apiProducts = productsState.data as { products: Product[]; categories: string[] } | null;
   const apiPromotions = promotionsState.data as Promotion[] | undefined;
   const apiContent = contentState.data as Partial<Record<string, Partial<SiteTranslation>>> | undefined;
 
-  const catalog = apiProducts ?? [];
+  const catalog = apiProducts?.products ?? [];
+  const categories = apiProducts?.categories ?? [];
   const promotion: Promotion | null = apiPromotions?.[0] ?? null;
 
   const [bag, setBag] = useState<Bag>({});
@@ -168,6 +170,7 @@ export function StorefrontProvider({ children }: { children: React.ReactNode }) 
     setLanguage: storeLanguage,
     t,
     catalog,
+    categories,
     catalogLoading: productsState.loading,
     catalogError: productsState.error,
     productSearchResults,

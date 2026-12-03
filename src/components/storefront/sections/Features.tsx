@@ -6,6 +6,7 @@ import { Reveal } from "../shared";
 
 export function Features() {
   const { t } = useStorefront();
+
   const facts = [
     {
       value: `${minimumOrderGrams / 1000} ${t.orderFacts.minimumUnit}`,
@@ -23,9 +24,13 @@ export function Features() {
 
   return (
     <section className="awadhi-feature-strip">
-      <div className="awadhi-feature-strip__inner mx-auto grid max-w-[1120px] grid-cols-1 px-5 sm:px-8 lg:px-12">
+      <div className="awadhi-feature-strip__inner mx-auto grid max-w-[620px] grid-cols-1">
         {facts.map(({ value, label }, index) => (
-          <Reveal key={label} delay={index * 100} className="awadhi-order-fact-wrap">
+          <Reveal
+            key={label}
+            delay={index * 100}
+            className="awadhi-order-fact-wrap"
+          >
             <div className="awadhi-order-fact">
               <strong>{value}</strong>
               <span>{label}</span>

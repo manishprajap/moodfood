@@ -17,20 +17,18 @@ export function Cuisines() {
           </div>
         </Reveal>
         <Reveal delay={150} className="heritage-panel__copy heritage-cuisine__copy">
-          <p className="heritage-panel__eyebrow"><span aria-hidden="true" />{t.cuisines.eyebrow}<span className="heritage-panel__urdu" aria-hidden="true">ذائقہ</span></p>
+          <p className="heritage-panel__eyebrow"><span aria-hidden="true" />{t.cuisines.eyebrow}</p>
           <h2 className="heritage-panel__title">{t.cuisines.title}</h2>
           <p className="heritage-panel__paragraph">{t.cuisines.description}</p>
           <div className="heritage-cuisine__grid">
-            {t.cuisines.items.map(([label, text, color]) => (
-              <article key={label} className="heritage-cuisine__card">
-                <span className="heritage-cuisine__mark" style={{ color }} aria-hidden="true">✦</span>
-                <h3>{label}</h3>
-                <p>{text}</p>
+              <article key="awadhi" className="heritage-cuisine__card">
+                <span className="heritage-cuisine__mark"  aria-hidden="true">✦</span>
+                <h3>Awadhi</h3>
+                <p>Slow-cooked, aromatic flavours from Lucknow.</p>
                 <Link href="/products" className="heritage-cuisine__link">
                   {t.cuisines.exploreProducts} <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </article>
-            ))}
           </div>
         </Reveal>
       </div>

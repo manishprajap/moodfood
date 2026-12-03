@@ -17,7 +17,7 @@ export default function HomePage() {
   return (
     <>
       <HeroSlider />
-      <Features />
+      {/* <Features /> */}
       <Marquee />
       <Products />
       <About />

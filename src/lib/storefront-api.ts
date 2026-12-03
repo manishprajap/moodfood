@@ -127,7 +127,7 @@ async function deleteJson<T extends object>(url: string, body: unknown) {
 /* ---------- Database-backed endpoints ---------- */
 export const api = {
   products: (signal?: AbortSignal) =>
-    getJson<{ products: Product[] }>("/api/products", signal).then((r) => r.products),
+    getJson<{ products: Product[]; categories: string[] }>("/api/products", signal),
 
   searchProducts: (query: string, signal?: AbortSignal) =>
     getJson<{ products: Product[] }>(`/api/products/search?q=${encodeURIComponent(query)}`, signal).then((r) => r.products),

@@ -1,12 +1,15 @@
 
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
+import { connection } from "next/server";
 
 import { getDb } from "@/db";
 import { admins } from "@/db/schema";
 import { getAuthenticatedAdminId } from "@/lib/admin-auth";
 
 export async function GET() {
+  await connection();
+
   try {
     const adminId = await getAuthenticatedAdminId();
 

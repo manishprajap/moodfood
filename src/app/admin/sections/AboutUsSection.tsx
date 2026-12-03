@@ -16,7 +16,7 @@ export default function AboutUsSection() {
           key: "title",
           label: "Heading",
           required: true,
-          placeholder: "Our story",
+          placeholder: "About Mood Food",
         },
         {
           key: "body",

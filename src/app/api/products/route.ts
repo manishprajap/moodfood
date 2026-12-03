@@ -1,12 +1,13 @@
 import { asc, eq } from "drizzle-orm";
 import { connection, NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { products } from "@/db/schema";
+import { categories, products } from "@/db/schema";
 
 export async function GET() {
   await connection();
   try {
-    const records = await getDb()
+    const db = getDb();
+    const records = await db
       .select({
         id: products.slug,
         name: products.name,
@@ -29,7 +30,15 @@ export async function GET() {
       .from(products)
       .where(eq(products.isActive, true))
       .orderBy(asc(products.name));
-    return NextResponse.json({ products: records });
+    const categoryRecords = await db
+      .select({ name: categories.name })
+      .from(categories)
+      .where(eq(categories.isActive, true))
+      .orderBy(asc(categories.sortOrder), asc(categories.name));
+    return NextResponse.json({
+      products: records,
+      categories: categoryRecords.map(({ name }) => name.trim()),
+    });
   } catch (error) {
     console.error("Could not load storefront products:", error);
     return NextResponse.json(
