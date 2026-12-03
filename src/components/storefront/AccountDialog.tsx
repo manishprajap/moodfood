@@ -81,13 +81,13 @@ export function AccountDialog() {
 
         {signedInPhone ? (
           <>
-            <h2 id="account-dialog-title" className="serif mt-5 text-3xl">{t.accountDialog.signedIn}</h2>
+            <h4 id="account-dialog-title" className="serif mt-5 text-3xl">{t.accountDialog.signedIn}</h4>
             <p className="mt-2 text-sm leading-6 text-[#766b7d]">{t.accountDialog.signedInAs} +91 {signedInPhone}.</p>
             <button type="button" onClick={close} className={primary.replace("mt-4", "mt-6")}>{t.accountDialog.continue}</button>
           </>
         ) : (
           <>
-            <h2 id="account-dialog-title" className="serif mt-5 text-3xl">{t.accountDialog.welcome}</h2>
+            <h4 id="account-dialog-title" className="serif mt-5 text-3xl">{t.accountDialog.welcome}</h4>
             <p className="mt-2 text-sm leading-6 text-[#766b7d]">
               {sent ? t.accountDialog.enterCode.replace("{phone}", phone) : t.accountDialog.signInDescription}
             </p>

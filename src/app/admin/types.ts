@@ -92,11 +92,23 @@ export type TransactionRecord = {
   updatedAt: string;
 };
 
+export type ProductReviewRecord = {
+  id: number;
+  productId: number;
+  productName: string;
+  reviewerName: string;
+  rating: number;
+  comment: string;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+};
+
 export type Section =
   | "Dashboard"
   | "Products"
   | "Categories"
   | "Orders"
+  | "Reviews"
   | "Transactions"
   | "Promotions"
   | "What's New"

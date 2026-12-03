@@ -11,6 +11,7 @@ import {
   PackageCheck,
   Receipt,
   Sparkles,
+  Star,
   Tag,
   ThumbsUp,
   UtensilsCrossed,
@@ -25,6 +26,7 @@ const workspaceItems: NavItem[] = [
   { name: "Products", icon: UtensilsCrossed },
   { name: "Categories", icon: Layers3 },
   { name: "Orders", icon: PackageCheck },
+  { name: "Reviews", icon: Star },
   { name: "Transactions", icon: Receipt },
   { name: "Promotions", icon: Tag },
 ];

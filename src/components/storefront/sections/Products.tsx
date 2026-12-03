@@ -1,21 +1,29 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowUpRight, Leaf, Minus, Plus, Utensils } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Leaf, Minus, Plus, Star, Utensils } from "lucide-react";
 import { formatPrice } from "@/lib/catalog";
 import { useStorefront } from "../context";
 import { localizeProduct, localizeProductText } from "../i18n";
 import { Reveal, resetTilt, tiltCard } from "../shared";
 import { d } from "../utils";
 
+type Diet = "veg" | "nonveg" | null;
+
 export function Products() {
   const {
     t, language, catalog, categories: configuredCategories, catalogLoading, catalogError, productSearchResults, setProductSearchResults,
-    bag, updateBag, flyToBag, setDetailProduct,
+    bag, updateBag, flyToBag,
   } = useStorefront();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [vegetarianOnly, setVegetarianOnly] = useState(false);
-  const [nonVegetarianOnly, setNonVegetarianOnly] = useState(false);
+  const [diet, setDiet] = useState<Diet>(null);
+  const [productsPerTwoRows, setProductsPerTwoRows] = useState(8);
+  const [expandedProductListKey, setExpandedProductListKey] = useState<string | null>(null);
+
+  const vegetarianOnly = diet === "veg";
+  const nonVegetarianOnly = diet === "nonveg";
+
   const categories = useMemo(
     () => {
       const productCategories = new Set(catalog.map((product) => product.category.trim()));
@@ -31,12 +39,30 @@ export function Products() {
       return source.filter(
         (product) =>
           (productSearchResults !== null || activeCategory === null || product.category.trim() === activeCategory) &&
-          (productSearchResults !== null || !vegetarianOnly || product.vegetarian) &&
-          (productSearchResults !== null || !nonVegetarianOnly || !product.vegetarian),
+          (productSearchResults !== null || diet === null || (diet === "veg" ? product.vegetarian : !product.vegetarian)),
       );
     },
-    [activeCategory, catalog, nonVegetarianOnly, productSearchResults, vegetarianOnly],
+    [activeCategory, catalog, diet, productSearchResults],
   );
+  const productListKey = [
+    activeCategory ?? "all",
+    diet ?? "all",
+    productSearchResults?.map((product) => product.id).join(",") ?? "catalog",
+  ].join(":");
+  const showAllProducts = expandedProductListKey === productListKey;
+  const displayedProducts = showAllProducts
+    ? visibleProducts
+    : visibleProducts.slice(0, productsPerTwoRows);
+
+  useEffect(() => {
+    const updateProductsPerTwoRows = () => {
+      setProductsPerTwoRows(window.innerWidth >= 1024 ? 8 : window.innerWidth >= 640 ? 4 : 2);
+    };
+
+    updateProductsPerTwoRows();
+    window.addEventListener("resize", updateProductsPerTwoRows);
+    return () => window.removeEventListener("resize", updateProductsPerTwoRows);
+  }, []);
 
   return (
     <section id="menu" className="heritage-menu-section scroll-mt-24 mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
@@ -67,7 +93,7 @@ export function Products() {
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => setVegetarianOnly(!vegetarianOnly)}
+              onClick={() => setDiet(diet === "veg" ? null : "veg")}
               aria-pressed={vegetarianOnly}
               className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-[11px] font-bold transition duration-200 active:scale-95 ${vegetarianOnly ? "border-[#71834f] bg-[#71834f] text-white" : "border-[#e9e1ef] text-[#51465a] hover:bg-white"}`}
             >
@@ -75,7 +101,7 @@ export function Products() {
             </button>
             <button
               type="button"
-              onClick={() => setNonVegetarianOnly(!nonVegetarianOnly)}
+              onClick={() => setDiet(diet === "nonveg" ? null : "nonveg")}
               aria-pressed={nonVegetarianOnly}
               className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-[11px] font-bold transition duration-200 active:scale-95 ${nonVegetarianOnly ? "border-[#a44939] bg-[#a44939] text-white" : "border-[#e9e1ef] text-[#51465a] hover:bg-white"}`}
             >
@@ -98,8 +124,7 @@ export function Products() {
             onClick={() => {
               setProductSearchResults(null);
               setActiveCategory(null);
-              setVegetarianOnly(false);
-              setNonVegetarianOnly(false);
+              setDiet(null);
             }}
           >
             {t.headerNav.search.showAll}
@@ -118,37 +143,37 @@ export function Products() {
             <button
               type="button"
               className="font-bold text-[#712a82] underline underline-offset-2"
-              onClick={() => { setProductSearchResults(null); setVegetarianOnly(false); setNonVegetarianOnly(false); setActiveCategory(null); }}
+              onClick={() => { setProductSearchResults(null); setDiet(null); setActiveCategory(null); }}
             >
               {t.menu.clearFilters}
             </button>
           )}
         </div>
       ) : (
-        <div key={`${activeCategory}-${vegetarianOnly}-${nonVegetarianOnly}`} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {visibleProducts.map((product, index) => {
+        <div id="menu-product-grid" key={`${activeCategory}-${diet}`} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {displayedProducts.map((product, index) => {
             const display = localizeProduct(product, language);
+            const productHref = `/products/${encodeURIComponent(product.id)}`;
             return (
               <div key={product.id} style={d((index % 8) * 70)} className="anim-card-in h-full">
                 <article onMouseMove={tiltCard} onMouseLeave={resetTilt} className="heritage-product-card tilt-card group h-full overflow-hidden transition duration-300 hover:-translate-y-1">
                   <div className="heritage-product-art">
-                    <div
+                    <Link
+                      href={productHref}
                       className="heritage-product-photo food-photo transition-transform duration-700 ease-out group-hover:scale-105"
                       style={{ backgroundImage: `url('${product.image}')`, backgroundPosition: product.imagePosition || "center" }}
-                      role="img"
                       aria-label={`${display.name} ${language === "hi" ? "का व्यंजन" : "dish"}`}
                     />
 
                     {display.badge && <span className="heritage-product-ribbon">{display.badge}</span>}
                     {product.frozen && <span className="heritage-product-frozen">{t.menu.frozenTag}</span>}
-                    <button
-                      type="button"
-                      onClick={() => setDetailProduct(product)}
+                    <Link
+                      href={productHref}
                       className="heritage-product-details"
                       aria-label={`${t.menu.moreAbout} ${display.name}`}
                     >
                       <ArrowUpRight size={16} />
-                    </button>
+                    </Link>
                   </div>
                   <div className="heritage-product-content">
                     <div className="heritage-product-meta">
@@ -158,10 +183,17 @@ export function Products() {
                       <span>{product.pack}</span>
                       <span className="sr-only">{product.vegetarian ? t.menu.vegetarian : t.menu.nonVegetarian}</span>
                     </div>
-                    <button type="button" onClick={() => setDetailProduct(product)} className="text-left">
+                    <Link href={productHref} className="text-left">
                       <h3 className="heritage-product-title">{display.name}</h3>
-                    </button>
+                    </Link>
                     <p className="heritage-product-description">{display.description}</p>
+                    {(product.ratingCount ?? 0) > 0 && (
+                      <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-[#7b5c21]">
+                        <Star size={14} fill="currentColor" />
+                        <span>{product.ratingAverage?.toFixed(1) ?? "0.0"}</span>
+                        <span className="font-normal text-[#766b7d]">({product.ratingCount})</span>
+                      </p>
+                    )}
                     <div className="heritage-product-footer">
                       <p className="heritage-product-price">{formatPrice(product.price)} <span>/ {product.pack}</span></p>
                       {bag[product.id] ? (
@@ -181,6 +213,20 @@ export function Products() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {visibleProducts.length > productsPerTwoRows && (
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            aria-expanded={showAllProducts}
+            aria-controls="menu-product-grid"
+            onClick={() => setExpandedProductListKey(showAllProducts ? null : productListKey)}
+            className="rounded-full border border-[#c6a15b] bg-[#35153b] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#4b2053] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#712a82]"
+          >
+            {showAllProducts ? t.menu.viewLess : t.menu.viewMore}
+          </button>
         </div>
       )}
     </section>

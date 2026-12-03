@@ -108,6 +108,30 @@ export const products = mysqlTable(
   ],
 );
 
+export const productReviews = mysqlTable(
+  "product_reviews",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    productId: int("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    customerId: int("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    reviewerName: varchar("reviewer_name", { length: 120 }).notNull(),
+    rating: int("rating").notNull(),
+    comment: text("comment").notNull(),
+    status: mysqlEnum("status", ["pending", "approved", "rejected"]).notNull().default("pending"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("product_reviews_customer_product_unique").on(table.customerId, table.productId),
+    index("product_reviews_product_status_idx").on(table.productId, table.status),
+    index("product_reviews_created_idx").on(table.createdAt),
+  ],
+);
+
 export const orders = mysqlTable(
   "orders",
   {

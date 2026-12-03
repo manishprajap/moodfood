@@ -30,6 +30,7 @@ export const blankNutrition = {
 export const CUSTOM_OPTION = "__custom__";
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const PRODUCT_CUISINE_OPTIONS = ["Awadhi"];
 export const PRODUCTS_PER_PAGE = 10;
 
 export const statusLabels: Record<string, string> = {

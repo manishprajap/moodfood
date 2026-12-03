@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import AdminSidebar from "./admin-sidebar";
+import { useRouter } from "next/navigation";
+import AdminLayout from "./admin-layout";
 import CategoriesSection from "./sections/categories-section";
 import OrdersSection from "./sections/orders-section";
 import OverviewSection from "./sections/overview-section";
@@ -24,16 +25,17 @@ import type {
 import { ErrorBanner } from "./ui";
 import { requestJson } from "./utils";
 import { LoginScreen } from "./login-screen";
-import { AdminHeader } from "./admin-header";
 import WhyUsSection from "./sections/WhyUsSection";
 import AboutUsSection from "./sections/AboutUsSection";
 import FaqSection from "./sections/FaqSection";
+import ReviewsSection from "./sections/reviews-section";
 
 const VALID_SECTIONS: Section[] = [
   "Dashboard",
   "Products",
   "Categories",
   "Orders",
+  "Reviews",
   "Transactions",
   "Promotions",
   "What's New",
@@ -45,10 +47,10 @@ const VALID_SECTIONS: Section[] = [
 ];
 
 export default function AdminPage() {
+  const router = useRouter();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [section, setSection] = useState<Section>("Dashboard");
   const [profileTab, setProfileTab] = useState<ProfileTab>("profile");
-  const [mobileSidebar, setMobileSidebar] = useState(false);
 
   const [products, setProducts] = useState<ProductRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
@@ -60,14 +62,10 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // Lets the Overview "Add a menu item" shortcut open the product dialog after switching sections.
-  const [startNewProduct, setStartNewProduct] = useState(false);
-
   // Single navigation function used by the sidebar, header and settings page.
   const navigate = useCallback((next: Section, tab?: ProfileTab) => {
     setSection(next);
     if (next === "Profile") setProfileTab(tab ?? "profile");
-    setMobileSidebar(false);
   }, []);
 
   const loadAdminData = useCallback(async () => {
@@ -117,7 +115,7 @@ export default function AdminPage() {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("section") as Section | null;
     if (requested && VALID_SECTIONS.includes(requested)) {
-      navigate(requested, params.get("tab") === "password" ? "password" : undefined);
+      startTransition(() => navigate(requested, params.get("tab") === "password" ? "password" : undefined));
     }
   }, [navigate]);
 
@@ -156,7 +154,6 @@ export default function AdminPage() {
     setProfileTab("profile");
   }
 
-  const handleStartNewHandled = useCallback(() => setStartNewProduct(false), []);
   const pendingOrders = orders.filter((order) => order.status === "pending").length;
 
   if (authenticated === null) {
@@ -182,78 +179,53 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f5ef] text-[#28271f]">
-      <AdminSidebar
-        section={section}
-        open={mobileSidebar}
-        pendingOrders={pendingOrders}
-        onSelect={(next) => navigate(next)}
-        onClose={() => setMobileSidebar(false)}
-        onSignOut={signOut}
-      />
+    <AdminLayout section={section} pendingOrders={pendingOrders} onNavigateSection={navigate} onSignOut={signOut}>
+      {error && <ErrorBanner message={error} onDismiss={() => setError("")} />}
 
-      <div className="min-h-screen lg:pl-[250px]">
-        <AdminHeader
-          section={section}
-          onOpenSidebar={() => setMobileSidebar(true)}
-          onNavigateSection={navigate}
-          onSignOut={signOut}
+      {section === "Dashboard" && (
+        <OverviewSection
+          products={products}
+          orders={orders}
+          promotions={promotions}
+          loading={loading}
+          onRefresh={loadAdminData}
+          onNavigate={setSection}
+          onAddProduct={() => router.push("/admin/products/new")}
         />
-        <div className="mx-auto max-w-[1400px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10">
-          {error && <ErrorBanner message={error} onDismiss={() => setError("")} />}
+      )}
 
-          {section === "Dashboard" && (
-            <OverviewSection
-              products={products}
-              orders={orders}
-              promotions={promotions}
-              loading={loading}
-              onRefresh={loadAdminData}
-              onNavigate={setSection}
-              onAddProduct={() => {
-                setSection("Products");
-                setStartNewProduct(true);
-              }}
-            />
-          )}
+      {section === "Products" && (
+        <ProductsSection
+          products={products}
+          loading={loading}
+          setProducts={setProducts}
+          setError={setError}
+          onRefresh={loadAdminData}
+        />
+      )}
 
-          {section === "Products" && (
-            <ProductsSection
-              products={products}
-              categories={categories}
-              loading={loading}
-              error={error}
-              setProducts={setProducts}
-              setError={setError}
-              onRefresh={loadAdminData}
-              startNew={startNewProduct}
-              onStartNewHandled={handleStartNewHandled}
-            />
-          )}
+      {section === "Categories" && (
+        <CategoriesSection categories={categories} products={products} setCategories={setCategories} setError={setError} />
+      )}
 
-          {section === "Categories" && (
-            <CategoriesSection categories={categories} products={products} setCategories={setCategories} setError={setError} />
-          )}
+      {section === "Orders" && <OrdersSection orders={orders} setOrders={setOrders} setError={setError} />}
+      {section === "Reviews" && <ReviewsSection setError={setError} />}
 
-          {section === "Orders" && <OrdersSection orders={orders} setOrders={setOrders} setError={setError} />}
+      {section === "Transactions" && (
+        <TransactionsSection transactions={transactions} loading={loading} onRefresh={loadAdminData} />
+      )}
 
-          {section === "Transactions" && (
-            <TransactionsSection transactions={transactions} loading={loading} onRefresh={loadAdminData} />
-          )}
+      {section === "Profile" && <ProfileSection key={profileTab} initialTab={profileTab} />}
 
-          {section === "Profile" && <ProfileSection key={profileTab} initialTab={profileTab} />}
+      {section === "Settings" && <SettingsSection onNavigate={navigate} />}
+      {section === "Why Us" && <WhyUsSection />}
+      {section === "About Us" && <AboutUsSection />}
+      {section === "FAQ" && <FaqSection />}
+      {section === "Promotions" && (
+        <PromotionsSection promotions={promotions} setPromotions={setPromotions} setError={setError} onCreated={loadAdminData} />
+      )}
 
-          {section === "Settings" && <SettingsSection onNavigate={navigate} />}
-          {section === "Why Us" && <WhyUsSection />}
-          {section === "About Us" && <AboutUsSection />}
-          {section === "FAQ" && <FaqSection />}
-          {section === "Promotions" && (
-            <PromotionsSection promotions={promotions} setPromotions={setPromotions} setError={setError} onCreated={loadAdminData} />
-          )}
-
-          {section === "What's New" && <WhatsNewSection setError={setError} />}
-        </div>
-      </div>
-    </main>
+      {section === "What's New" && <WhatsNewSection setError={setError} />}
+    </AdminLayout>
   );
 }

@@ -19,7 +19,6 @@ import {
   WhatsAppIcon,
 } from "./shared";
 import { BagDrawer } from "./BagDrawer";
-import { ProductDialog } from "./ProductDialog";
 import { AccountDialog } from "./AccountDialog";
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -47,12 +46,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: "/about-us", label: t.navStory },
     { href: "/whats-new", label: t.navNew },
   ];
-  const sectionHref = (id: string) => pathname === "/" ? `#${id}` : `/#${id}`;
   const headerLinks = [
     { href: "/why-us", label: t.navWhy },
     { href: "/products", label: t.navProduct },
     { href: "/cuisines", label: t.navCuisines },
-    { href: sectionHref("order"), label: t.headerNav.order },
+    { href: "/orders", label: t.headerNav.order },
     { href: "/about-us", label: t.navStory },
   ];
   const current = (href: string) => (pathname === href ? "page" : undefined);
@@ -169,19 +167,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* Header */}
       <header className="awadhi-header sticky top-0 z-30 border-b border-[#c6a15b]/45 bg-[#2d1119]/98 shadow-[0_8px_24px_rgba(45,17,25,0.16)] backdrop-blur-md">
         <div className="awadhi-header-inner mx-auto flex h-[138px] max-w-[1320px] items-center justify-between px-5 sm:px-8 lg:px-12">
-   <div className="awadhi-brand-lockup">
-  <BrandMark homeLabel={t.aria.home} imageAlt={t.story.logoAlt} />
+          <div className="awadhi-brand-lockup">
+            <BrandMark homeLabel={t.aria.home} imageAlt={t.story.logoAlt} />
 
-  <div className="awadhi-brand-text">
-    <span className="awadhi-brand-name">
-      MOOD FOOD
-    </span>
-  </div>
+            <div className="awadhi-brand-text font-italic">
+              <span className="awadhi-brand-name">
+                MOOD FOOD
+              </span>
+            </div>
 
-  <span className="awadhi-header-fssai">
-    <FssaiMark label={t.aria.fssaiLicense} size={106} />
-  </span>
-</div>
+            <span className="awadhi-header-fssai">
+              <FssaiMark label={t.aria.fssaiLicense} size={106} />
+            </span>
+          </div>
           <nav className="awadhi-primary-nav hidden items-center gap-6 text-[13px] font-semibold text-white xl:flex" aria-label="Main navigation">
             {headerLinks.map((link) => (
               <Link
@@ -194,100 +192,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
-          <div className={`awadhi-header-search${searchOpen ? " is-open" : ""}`}>
-            <button
-              type="button"
-              className="awadhi-search-toggle"
-              onClick={() => {
-                setMenuOpen(false);
-                setSearchOpen(true);
-              }}
-              aria-label={t.headerNav.search.label}
-              aria-expanded={searchOpen}
-            >
-              <Search size={18} />
-            </button>
-            <form
-              className="awadhi-search-form"
-              role="search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (currentSearch.results[0]) openSearchResult(currentSearch.results[0]);
-              }}
-            >
-              <Search className="awadhi-search-icon" size={16} aria-hidden="true" />
-              <input
-                ref={searchInputRef}
-                type="search"
-                role="combobox"
-                aria-label={t.headerNav.search.label}
-                aria-autocomplete="list"
-                aria-expanded={showSearchResults}
-                aria-controls={showSearchResults ? "awadhi-search-listbox" : undefined}
-                autoComplete="off"
-                placeholder={t.headerNav.search.placeholder}
-                value={searchQuery}
-                onFocus={() => setSearchOpen(true)}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") closeSearch();
-                }}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="awadhi-search-clear"
-                  onClick={() => setSearchQuery("")}
-                  aria-label={t.headerNav.search.clear}
-                >
-                  <X size={14} />
-                </button>
-              )}
-              <button
-                type="button"
-                className="awadhi-search-close"
-                onClick={closeSearch}
-                aria-label={t.headerNav.search.close}
-              >
-                <X size={17} />
-              </button>
-            </form>
-            {showSearchResults && (
-              <div className="awadhi-search-results" aria-live="polite">
-                {currentSearch.status === "loading" && <p className="awadhi-search-message" role="status">{t.headerNav.search.loading}</p>}
-                {currentSearch.status === "error" && <p className="awadhi-search-message is-error" role="alert">{t.headerNav.search.error}</p>}
-                {currentSearch.status === "loaded" && currentSearch.results.length === 0 && (
-                  <p className="awadhi-search-message" role="status">{t.headerNav.search.noResults}</p>
-                )}
-                <ul id="awadhi-search-listbox" role="listbox">
-                  {currentSearch.results.map((product) => {
-                    const display = localizeProduct(product, language);
-                    return (
-                      <li key={product.id} role="none">
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected="false"
-                          className="awadhi-search-result"
-                          onClick={() => openSearchResult(product)}
-                        >
-                          <span className="awadhi-search-result__details">
-                            <span className="awadhi-search-result__name">{display.name}</span>
-                            <span className="awadhi-search-result__meta">{display.category} · {product.pack}</span>
-                          </span>
-                          <span className="awadhi-search-result__price">{formatPrice(product.price)}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-          </div>
+
           <div className="awadhi-header-actions flex items-center gap-2">
-           
+
             {signedInPhone ? (
-              <Link href="/profile" className="awadhi-header-control hidden xl:inline-flex">
+              <Link href="/profile" className="awadhi-header-control awadhi-header-profile hidden xl:inline-flex">
                 {t.headerNav.profile}
               </Link>
             ) : (
@@ -304,7 +213,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setBagOpen(true)}
               aria-label={`${t.aria.openBag}, ${bagCount} ${t.bag.items}`}
-              className="awadhi-header-bag relative inline-flex h-11 items-center justify-center gap-2 bg-[#d7b96f] px-4 text-sm text-[#28152d] transition hover:bg-[#edd38d]"
+              className="awadhi-header-bag relative inline-flex h-11 items-center justify-center gap-2 bg-[#d7b96f] px-2 text-sm text-[#28152d] transition hover:bg-[#edd38d]"
             >
               <span key={bagRing} className={`grid place-items-center ${bagRing ? "anim-bag-ring" : ""}`}>
                 <ShoppingBag size={15} strokeWidth={2} />
@@ -315,7 +224,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               )}
             </button>
 
-             <button
+            <button
               type="button"
               onClick={() => setLanguage(language === "en" ? "hi" : "en")}
               aria-label={t.switchLanguage}
@@ -370,7 +279,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div>
               <BrandMark large homeLabel={t.aria.home} imageAlt={t.story.logoAlt} />
               <p className="mt-4 max-w-xs text-xs leading-6 text-[#fff]">{t.footer.description}</p>
-              <div className="mt-5 flex items-center gap-2">
+              <div className="mt-5 flex flex-wrap items-center gap-2">
                 {[
                   { href: whatsAppUrl(t.whatsapp.hello), label: "WhatsApp", icon: <WhatsAppIcon size={16} /> },
                   { href: contact.instagram, label: "Instagram", icon: <InstagramIcon size={16} /> },
@@ -380,14 +289,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
                     {social.icon}
                   </a>
                 ))}
+                <span className="ml-auto">
+                  <FssaiMark label={t.aria.fssaiLicense} size={150} />
+                </span>
               </div>
               <div className="mt-6 flex flex-wrap gap-2">
                 {t.footer.chips.map((chip) => (
                   <span key={chip} className="rounded-full bg-[#ffffff]/12 px-3 py-1.5 text-[10px] font-semibold text-[#f6dc9a]">{chip}</span>
                 ))}
-              </div>
-              <div className="mt-6 flex justify-start">
-                <FssaiMark label={t.aria.fssaiLicense} size={150} />
               </div>
             </div>
 
@@ -445,7 +354,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </a>
 
       <BagDrawer />
-      <ProductDialog />
       <AccountDialog />
     </main>
   );

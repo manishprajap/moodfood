@@ -64,21 +64,25 @@ export async function PATCH(request: NextRequest) {
   try {
     const db = getDb();
     const databasePhone = `+91${phone}`;
+    await db
+      .update(customers)
+      .set({ name: input.name })
+      .where(eq(customers.phone, databasePhone));
+
     const [customer] = await db
-      .select({ id: customers.id })
+      .select({ name: customers.name })
       .from(customers)
       .where(eq(customers.phone, databasePhone))
       .limit(1);
     if (!customer) {
       return NextResponse.json({ error: "Your account could not be found." }, { status: 404 });
     }
+    if (customer.name !== input.name) {
+      console.error("Customer profile update did not persist.");
+      return NextResponse.json({ error: "Could not save your profile right now." }, { status: 503 });
+    }
 
-    await db
-      .update(customers)
-      .set({ name: input.name })
-      .where(eq(customers.id, customer.id));
-
-    return NextResponse.json({ profile: { name: input.name } });
+    return NextResponse.json({ profile: { name: customer.name } });
   } catch (error) {
     console.error("Could not update customer profile:", error);
     return NextResponse.json({ error: "Could not save your profile right now." }, { status: 503 });

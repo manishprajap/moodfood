@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Check, CircleAlert, ImagePlus, X } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert, ImagePlus, X } from "lucide-react";
 import {
   CUSTOM_OPTION,
   IMAGE_TYPES,
@@ -14,6 +14,60 @@ import type { CategoryRecord, ProductFields, ProductRecord } from "../types";
 import { Field, Toggle, inputClass } from "../ui";
 import { makeSlug, requestJson } from "../utils";
 
+async function compressImageIfNeeded(file: File): Promise<File> {
+  if (file.size <= MAX_IMAGE_BYTES) return file;
+
+  const image = await createImageBitmap(file);
+  try {
+    for (const maxDimension of [2048, 1600, 1200]) {
+      const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("The image could not be prepared for compression.");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      for (const quality of [0.82, 0.68, 0.54, 0.4]) {
+        const blob = await new Promise<Blob | null>((resolve) => {
+          canvas.toBlob(resolve, "image/webp", quality);
+        });
+        if (!blob) throw new Error("The image could not be compressed.");
+        if (blob.size <= MAX_IMAGE_BYTES) {
+          const name = file.name.replace(/\.[^/.]+$/, "") || "product-image";
+          return new File([blob], `${name}.webp`, {
+            type: "image/webp",
+            lastModified: file.lastModified,
+          });
+        }
+      }
+    }
+  } finally {
+    image.close();
+  }
+
+  throw new Error("The image is still larger than 5 MB after compression. Please choose a smaller image.");
+}
+
+function galleryImagesToDraft(value: unknown): string {
+  if (Array.isArray(value)) {
+    return value.filter((image): image is string => typeof image === "string").join("\n");
+  }
+  if (typeof value !== "string" || !value.trim()) return "";
+
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((image): image is string => typeof image === "string").join("\n");
+    }
+    if (typeof parsed === "string") return parsed;
+  } catch {
+    return value;
+  }
+
+  return value;
+}
+
 type ProductDialogProps = {
   /** null = creating a new product */
   product: ProductRecord | null;
@@ -24,9 +78,11 @@ type ProductDialogProps = {
   setError: (message: string) => void;
   onClose: () => void;
   onSaved: (product: ProductRecord, isEdit: boolean) => void;
+  presentation?: "dialog" | "page";
 };
 
-export default function ProductDialog({ product, categories, badgeOptions, cuisineOptions, error, setError, onClose, onSaved }: ProductDialogProps) {
+export default function ProductDialog({ product, categories, badgeOptions, cuisineOptions, error, setError, onClose, onSaved, presentation = "dialog" }: ProductDialogProps) {
+  const isPage = presentation === "page";
   const [productForm, setProductForm] = useState<ProductFields>(() =>
     product
       ? {
@@ -37,9 +93,9 @@ export default function ProductDialog({ product, categories, badgeOptions, cuisi
           storageInstructions: product.storageInstructions ?? null,
           allergenAdvice: product.allergenAdvice ?? null,
         }
-      : { ...blankProduct, category: categories[0]?.name ?? "", cuisine: cuisineOptions[0] ?? "" },
+      : { ...blankProduct, category: categories[0]?.name ?? "", cuisine: "" },
   );
-  const [galleryDraft, setGalleryDraft] = useState(() => product?.galleryImages?.join("\n") ?? "");
+  const [galleryDraft, setGalleryDraft] = useState(() => galleryImagesToDraft(product?.galleryImages));
   const [nutritionDraft, setNutritionDraft] = useState(() =>
     product?.nutrition
       ? {
@@ -68,14 +124,11 @@ export default function ProductDialog({ product, categories, badgeOptions, cuisi
       setError("Please choose a JPG, PNG or WebP image.");
       return;
     }
-    if (file.size > MAX_IMAGE_BYTES) {
-      setError("That image is larger than 5 MB. Please choose a smaller one.");
-      return;
-    }
     setUploadingImage(true);
     try {
+      const uploadFile = await compressImageIfNeeded(file);
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", uploadFile);
       // Let the browser set the multipart boundary for FormData.
       const response = await fetch("/api/admin/upload", { method: "POST", body });
       const result = (await response.json()) as { url?: string; error?: string };
@@ -134,14 +187,14 @@ export default function ProductDialog({ product, categories, badgeOptions, cuisi
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#211f1a]/50 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="product-form-title">
-      <form onSubmit={saveProduct} className="my-auto w-full max-w-[680px] rounded-[22px] bg-[#fffdf9] shadow-2xl">
+    <div className={isPage ? "w-full" : "fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#211f1a]/50 p-4 backdrop-blur-[2px]"} role={isPage ? undefined : "dialog"} aria-modal={isPage ? undefined : true} aria-labelledby="product-form-title">
+      <form onSubmit={saveProduct} className={`${isPage ? "mx-auto w-full max-w-[1080px]" : "my-auto w-full max-w-[680px]"} rounded-[22px] bg-[#fffdf9] shadow-2xl`}>
         <div className="flex items-center justify-between border-b border-[#efebe3] px-5 py-4 sm:px-7">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#b0714f]">Your menu, your call</p>
             <h2 id="product-form-title" className="serif mt-1 text-2xl">{product ? "Edit this dish" : "Add a new dish"}</h2>
           </div>
-          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[#e9e3d8]" aria-label="Close product form"><X size={16} /></button>
+          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[#e9e3d8]" aria-label={isPage ? "Back to products" : "Close product form"}>{isPage ? <ArrowLeft size={16} /> : <X size={16} />}</button>
         </div>
 
         {error && (
@@ -151,7 +204,7 @@ export default function ProductDialog({ product, categories, badgeOptions, cuisi
           </div>
         )}
 
-        <div className="grid max-h-[68vh] gap-4 overflow-y-auto px-5 py-5 sm:grid-cols-2 sm:px-7">
+        <div className={`grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7 ${isPage ? "lg:grid-cols-3" : "max-h-[68vh] overflow-y-auto"}`}>
           <Field label="Product name"><input required minLength={2} value={productForm.name} onChange={(event) => setProductForm({ ...productForm, name: event.target.value, slug: makeSlug(event.target.value) })} className={inputClass} placeholder="e.g. Haryali kebab" /></Field>
           <Field label="URL slug"><input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={productForm.slug} onChange={(event) => setProductForm({ ...productForm, slug: event.target.value })} className={inputClass} placeholder="haryali-kebab" /></Field>
 
@@ -208,7 +261,7 @@ export default function ProductDialog({ product, categories, badgeOptions, cuisi
             </>
           </Field>
 
-          <div className="sm:col-span-2">
+          <div className={isPage ? "sm:col-span-2 lg:col-span-3" : "sm:col-span-2"}>
             <p className="mb-2 text-[10px] font-bold text-[#545147]">Product image</p>
             <div
               onDragOver={(event) => { event.preventDefault(); setDragActive(true); }}
@@ -227,7 +280,7 @@ export default function ProductDialog({ product, categories, badgeOptions, cuisi
               >
                 <ImagePlus size={24} />
                 {uploadingImage ? "Uploading…" : productForm.image ? "Replace image" : "Click or drop an image here"}
-                {!productForm.image && !uploadingImage && <span className="font-normal text-[9px]">JPG, PNG or WebP · up to 5 MB</span>}
+                {!productForm.image && !uploadingImage && <span className="font-normal text-[9px]">JPG, PNG or WebP · large images are compressed automatically</span>}
               </button>
               <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={(event) => void uploadImage(event.target.files?.[0])} />
               {productForm.image && !uploadingImage && (
@@ -240,14 +293,14 @@ export default function ProductDialog({ product, categories, badgeOptions, cuisi
                 <img src={productForm.image} alt="Product preview" className="max-h-48 w-full object-contain" />
               </div>
             )}
-            <p className="mt-2 text-[10px] leading-4 text-[#8b887e]">Choose a photo from your device or drag and drop it. The image uploads automatically. No image URL field.</p>
+            <p className="mt-2 text-[10px] leading-4 text-[#8b887e]">Choose a photo from your device or drag and drop it. Large images are compressed automatically before upload. No image URL field.</p>
           </div>
 
-          <Field label="Short description" full><textarea rows={2} required value={productForm.description} onChange={(event) => setProductForm({ ...productForm, description: event.target.value })} className={`${inputClass} resize-y`} placeholder="Tell people what makes it lovely." /></Field>
-          <Field label="Ingredients (optional)" full><textarea rows={2} value={productForm.ingredients ?? ""} onChange={(event) => setProductForm({ ...productForm, ingredients: event.target.value || null })} className={`${inputClass} resize-y`} placeholder="Add approved ingredient details." /></Field>
-          <Field label="Storage & cooking instructions (optional)" full><textarea rows={2} value={productForm.storageInstructions ?? ""} onChange={(event) => setProductForm({ ...productForm, storageInstructions: event.target.value || null })} className={`${inputClass} resize-y`} placeholder="Add approved storage and cooking instructions." /></Field>
-          <Field label="Allergen advice (optional)" full><textarea rows={2} value={productForm.allergenAdvice ?? ""} onChange={(event) => setProductForm({ ...productForm, allergenAdvice: event.target.value || null })} className={`${inputClass} resize-y`} placeholder="Add approved allergen advice." /></Field>
-          <Field label="Additional product images (optional)" full>
+          <Field label="Short description" full fullSpan={isPage ? 3 : 2}><textarea rows={2} required value={productForm.description} onChange={(event) => setProductForm({ ...productForm, description: event.target.value })} className={`${inputClass} resize-y`} placeholder="Tell people what makes it lovely." /></Field>
+          <Field label="Ingredients (optional)" full fullSpan={isPage ? 3 : 2}><textarea rows={2} value={productForm.ingredients ?? ""} onChange={(event) => setProductForm({ ...productForm, ingredients: event.target.value || null })} className={`${inputClass} resize-y`} placeholder="Add approved ingredient details." /></Field>
+          <Field label="Storage & cooking instructions (optional)" full fullSpan={isPage ? 3 : 2}><textarea rows={2} value={productForm.storageInstructions ?? ""} onChange={(event) => setProductForm({ ...productForm, storageInstructions: event.target.value || null })} className={`${inputClass} resize-y`} placeholder="Add approved storage and cooking instructions." /></Field>
+          <Field label="Allergen advice (optional)" full fullSpan={isPage ? 3 : 2}><textarea rows={2} value={productForm.allergenAdvice ?? ""} onChange={(event) => setProductForm({ ...productForm, allergenAdvice: event.target.value || null })} className={`${inputClass} resize-y`} placeholder="Add approved allergen advice." /></Field>
+          <Field label="Additional product images (optional)" full fullSpan={isPage ? 3 : 2}>
             <textarea
               rows={3}
               maxLength={5000}
@@ -258,18 +311,18 @@ export default function ProductDialog({ product, categories, badgeOptions, cuisi
             />
           </Field>
 
-          <p className="text-[10px] font-bold text-[#545147] sm:col-span-2">Verified nutrition values per pack (optional)</p>
+          <p className={isPage ? "text-[10px] font-bold text-[#545147] sm:col-span-2 lg:col-span-3" : "text-[10px] font-bold text-[#545147] sm:col-span-2"}>Verified nutrition values per pack (optional)</p>
           <Field label="Calories (kcal)"><input type="number" min="0" step="0.1" value={nutritionDraft.caloriesKcal} onChange={(event) => setNutritionDraft({ ...nutritionDraft, caloriesKcal: event.target.value })} className={inputClass} placeholder="Leave blank until verified" /></Field>
           <Field label="Protein (g)"><input type="number" min="0" step="0.1" value={nutritionDraft.proteinGrams} onChange={(event) => setNutritionDraft({ ...nutritionDraft, proteinGrams: event.target.value })} className={inputClass} placeholder="—" /></Field>
           <Field label="Carbohydrates (g)"><input type="number" min="0" step="0.1" value={nutritionDraft.carbohydratesGrams} onChange={(event) => setNutritionDraft({ ...nutritionDraft, carbohydratesGrams: event.target.value })} className={inputClass} placeholder="—" /></Field>
           <Field label="Fat (g)"><input type="number" min="0" step="0.1" value={nutritionDraft.fatGrams} onChange={(event) => setNutritionDraft({ ...nutritionDraft, fatGrams: event.target.value })} className={inputClass} placeholder="—" /></Field>
 
-          <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <div className={isPage ? "flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3" : "flex flex-wrap gap-2 sm:col-span-2"}>
             <Toggle checked={productForm.vegetarian} onChange={(vegetarian) => setProductForm({ ...productForm, vegetarian })} label="Vegetarian" />
             <Toggle checked={productForm.frozen} onChange={(frozen) => setProductForm({ ...productForm, frozen })} label="Frozen" />
             <Toggle checked={productForm.isActive} onChange={(isActive) => setProductForm({ ...productForm, isActive })} label="Visible on menu" />
           </div>
-          <p className="text-[10px] leading-4 text-[#8b887e] sm:col-span-2">Use approved packaging values only. Enter all four nutrition values together or leave them blank.</p>
+          <p className={isPage ? "text-[10px] leading-4 text-[#8b887e] sm:col-span-2 lg:col-span-3" : "text-[10px] leading-4 text-[#8b887e] sm:col-span-2"}>Use approved packaging values only. Enter all four nutrition values together or leave them blank.</p>
         </div>
 
         <div className="flex justify-end gap-2 border-t border-[#efebe3] px-5 py-4 sm:px-7">

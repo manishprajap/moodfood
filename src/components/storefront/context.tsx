@@ -42,8 +42,6 @@ type StorefrontContextValue = {
   bagRing: number;
   bagOpen: boolean;
   setBagOpen: (open: boolean) => void;
-  detailProduct: Product | null;
-  setDetailProduct: (product: Product | null) => void;
   accountOpen: boolean;
   setAccountOpen: (open: boolean) => void;
   signedInPhone: string | null;
@@ -81,7 +79,6 @@ export function StorefrontProvider({ children }: { children: React.ReactNode }) 
   const [bag, setBag] = useState<Bag>({});
   const [bagOpen, setBagOpen] = useState(false);
   const [bagRing, setBagRing] = useState(0);
-  const [detailProduct, setDetailProduct] = useState<Product | null>(null);
   const [productSearchResults, setProductSearchResults] = useState<Product[] | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [signedInPhoneState, setSignedInPhone] = useState<string | null>(null);
@@ -187,8 +184,6 @@ export function StorefrontProvider({ children }: { children: React.ReactNode }) 
     bagRing,
     bagOpen,
     setBagOpen,
-    detailProduct,
-    setDetailProduct,
     accountOpen,
     setAccountOpen,
     signedInPhone,

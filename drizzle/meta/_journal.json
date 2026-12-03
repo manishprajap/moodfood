@@ -64,6 +64,13 @@
       "when": 1796132732066,
       "tag": "0008_eminent_firebird",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1796301390768,
+      "tag": "0009_add_product_reviews",
+      "breakpoints": true
     }
   ]
 }

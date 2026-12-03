@@ -9,6 +9,8 @@ export type Product = {
   weightGrams: number;
   vegetarian: boolean;
   frozen: boolean;
+  ratingAverage?: number;
+  ratingCount?: number;
   badge?: string;
   image: string;
   imagePosition?: string;

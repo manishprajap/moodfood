@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LogOut, MapPin, Save, Trash2, UserRound } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, LogOut, MapPin, Save, Trash2, UserRound } from "lucide-react";
 import { api, type CustomerAddress, type CustomerAddressInput } from "@/lib/storefront-api";
 import { CUSTOMER_SIGNED_OUT_EVENT, useStorefront } from "./context";
 import { CustomerAddressForm } from "./CustomerAddressForm";
@@ -160,6 +161,9 @@ export function ProfilePage() {
           <div>
             <h1 id="profile-title" className="serif text-3xl sm:text-4xl">{t.profile.heading}</h1>
             <p className="mt-2 text-sm leading-6 text-[#766b7d]">{t.profile.description}</p>
+            <Link href="/orders" className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#712a82] transition hover:text-[#54205c]">
+              {t.orders.myOrders} <ArrowRight size={14} />
+            </Link>
           </div>
         </div>
 

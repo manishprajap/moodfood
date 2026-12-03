@@ -4,9 +4,9 @@ import { Check, CircleAlert, X } from "lucide-react";
 export const inputClass =
   "w-full rounded-xl border border-[#e3dccf] bg-white px-3.5 py-3 text-xs text-[#38372f] outline-none transition focus:border-[#d95720]";
 
-export function Field({ label, children, full = false }: { label: string; children: ReactNode; full?: boolean }) {
+export function Field({ label, children, full = false, fullSpan = 2 }: { label: string; children: ReactNode; full?: boolean; fullSpan?: 2 | 3 }) {
   return (
-    <label className={`grid gap-2 text-[10px] font-bold text-[#545147] ${full ? "sm:col-span-2" : ""}`}>
+    <label className={`grid gap-2 text-[10px] font-bold text-[#545147] ${full ? `sm:col-span-2 ${fullSpan === 3 ? "lg:col-span-3" : ""}` : ""}`}>
       {label}
       {children}
     </label>

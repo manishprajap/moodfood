@@ -48,6 +48,34 @@ export type CustomerProfile = {
   name: string;
 };
 
+export type CustomerOrderStatus =
+  | "pending"
+  | "confirmed"
+  | "preparing"
+  | "out_for_delivery"
+  | "delivered"
+  | "cancelled";
+
+export type CustomerOrder = {
+  id: number;
+  orderNumber: string;
+  status: CustomerOrderStatus;
+  paymentStatus: "pending" | "paid" | "refunded";
+  paymentMethod: string;
+  deliveryAddress: string;
+  requestedDeliveryAt: string;
+  total: number;
+  createdAt: string;
+  items: {
+    id: number;
+    orderId: number;
+    productName: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+  }[];
+};
+
 export type LocationOption = { id: number; name: string };
 export type CustomerAddressInput = {
   label: string;
@@ -155,6 +183,9 @@ export const api = {
 
   customerProfile: (signal?: AbortSignal) =>
     getJson<{ profile: CustomerProfile }>("/api/customer/profile", signal),
+
+  customerOrders: (signal?: AbortSignal) =>
+    getJson<{ orders: CustomerOrder[] }>("/api/customer/orders", signal).then((r) => r.orders),
 
   updateCustomerProfile: (profile: CustomerProfile) =>
     patchJson<{ profile?: CustomerProfile; error?: string }>("/api/customer/profile", profile),
