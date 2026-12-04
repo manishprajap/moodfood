@@ -39,6 +39,7 @@ export async function GET(request: Request) {
         allergenAdvice: products.allergenAdvice,
         galleryImages: products.galleryImages,
         nutrition: products.nutrition,
+        translations: products.translations,
       })
       .from(products)
       .where(

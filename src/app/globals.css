@@ -3,13 +3,13 @@
 :root {
   --ink: #26191b;
   --muted: #766468;
-  --purple: #681d35;
-  --purple-deep: #2d1039;
-  --lilac: #f1e8e4;
-  --gold: #c6a15b;
-  --gold-soft: #e8d49a;
-  --gold-text: #8d6b38;
-  --cream: #f5efeb;
+  --purple: #0e7490;
+  --purple-deep: #123b45;
+  --lilac: #e6f4f3;
+  --gold: #ffbd59;
+  --gold-soft: #ffdf8a;
+  --gold-text: #9b5b13;
+  --cream: #fff8f1;
   --line: rgba(140, 99, 72, 0.28);
 }
 
@@ -34,7 +34,7 @@ body {
   color: var(--ink);
   font-family: var(--font-libre-caslon), Georgia, "Times New Roman", serif;
   font-size: 16px;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
@@ -276,12 +276,6 @@ h2.serif {
 .awadhi-brand-text:hover .awadhi-brand-name {
   color: #f6dc9a;
   text-shadow: 0 2px 12px rgba(246, 220, 154, 0.2);
-}
-
-.awadhi-header-fssai {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
 }
 
 /* Responsive */
@@ -1465,7 +1459,7 @@ h2.serif {
   width: min(100%, 560px);
   margin-inline: auto;
   padding: 11px;
-  border: 1px solid rgba(216, 183, 93, 0.72);
+  /* border: 1px solid rgba(216, 183, 93, 0.72); */
   background: rgba(36, 12, 21, 0.62);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
 }
@@ -1596,94 +1590,6 @@ h2.serif {
   white-space: pre-line;
 }
 
-.heritage-cuisine__visual {
-  background:
-    radial-gradient(ellipse at 50% 68%, rgba(147, 76, 48, 0.42), transparent 49%),
-    linear-gradient(145deg, #391725, #21101d 70%);
-}
-
-.heritage-cuisine__seal {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 25px;
-  left: 0;
-  color: #e7cd84;
-  font-family: var(--font-cinzel), Georgia, serif;
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  text-align: center;
-}
-
-.heritage-cuisine__copy>.heritage-panel__paragraph {
-  margin-top: 16px;
-}
-
-.heritage-cuisine__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 28px;
-}
-
-.heritage-cuisine__card {
-  position: relative;
-  min-width: 0;
-  padding: 19px 18px 17px;
-  border: 1px solid rgba(216, 183, 93, 0.38);
-  background: rgba(22, 10, 18, 0.42);
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
-}
-
-.heritage-cuisine__card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(232, 203, 121, 0.8);
-  background: rgba(72, 29, 42, 0.66);
-}
-
-.heritage-cuisine__mark {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 16px;
-  line-height: 1;
-}
-
-.heritage-cuisine__card h3 {
-  margin: 0;
-  color: #fff8e9;
-  font-family: var(--font-cinzel), Georgia, serif;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.heritage-cuisine__card p {
-  margin: 7px 0 0;
-  color: rgba(255, 248, 233, 0.7);
-  font-family: var(--font-libre-caslon), Georgia, serif;
-  font-size: 12px;
-  line-height: 1.65;
-}
-
-.heritage-cuisine__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 14px;
-  color: #e3c36a;
-  font-family: var(--font-cinzel), Georgia, serif;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: 1.5;
-  text-transform: uppercase;
-  transition: color 160ms ease;
-}
-
-.heritage-cuisine__link:hover {
-  color: #fff0bc;
-}
-
 @media (max-width: 900px) {
   .heritage-panel__inner {
     width: min(100% - 40px, 680px);
@@ -1746,22 +1652,6 @@ h2.serif {
     font-size: 14px;
   }
 
-  .heritage-cuisine__grid {
-    gap: 9px;
-    margin-top: 22px;
-  }
-
-  .heritage-cuisine__card {
-    padding: 15px 12px 13px;
-  }
-
-  .heritage-cuisine__card h3 {
-    font-size: 13px;
-  }
-
-  .heritage-cuisine__link {
-    font-size: 8px;
-  }
 }
 
 @media (max-width: 767px) {
@@ -2029,7 +1919,7 @@ h2.serif {
   margin-top: 6px;
   color: #24121d;
   font-family: var(--font-libre-caslon), Georgia, serif;
-  font-size: 25px;
+  font-size: 18px;
   font-style: italic;
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -2129,6 +2019,404 @@ h2.serif {
   }
 }
 
+/* Brighter Mood Food storefront theme */
+.awadhi-topbar {
+  background: linear-gradient(100deg, #261044, #482077 54%, #30134f);
+  color: #fff8e8;
+}
+
+.awadhi-header {
+  border-color: rgba(255, 207, 89, 0.58);
+  background: linear-gradient(105deg, #250c43, #57208d 53%, #351052);
+  box-shadow: 0 8px 24px rgba(34, 8, 58, 0.28);
+}
+
+.awadhi-header-inner {
+  height: 112px;
+}
+
+.awadhi-brand-lockup {
+  gap: 14px;
+}
+
+.awadhi-brand-lockup>a,
+.awadhi-brand-lockup img {
+  height: 82px;
+}
+
+.awadhi-brand-lockup>a {
+  width: 92px;
+}
+
+.awadhi-brand-name {
+  color: #fff;
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.awadhi-brand-tagline {
+  display: block;
+  margin-top: 6px;
+  color: #ffd166;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: clamp(0.62rem, 0.9vw, 0.76rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.awadhi-primary-nav a,
+.awadhi-header-control {
+  font-style: normal;
+}
+
+.awadhi-mobile-nav {
+  background: linear-gradient(110deg, #2c104b, #6120a0);
+}
+
+.awadhi-search-band {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(100deg, #2a0d49, #6720a8 52%, #351050);
+  padding: 10px clamp(1rem, 4vw, 3rem) 14px;
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(35, 7, 57, 0.18);
+  backdrop-filter: none;
+}
+
+.awadhi-search-band__inner {
+  width: min(100%, 1320px);
+  margin-inline: auto;
+}
+
+.awadhi-search-band .hero-banner-search__categories {
+  gap: clamp(1rem, 2.4vw, 2rem);
+  border-bottom-color: rgba(255, 255, 255, 0.22);
+}
+
+.awadhi-search-band .hero-banner-search__category {
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-cinzel), Georgia, serif;
+}
+
+.awadhi-search-band .hero-banner-search__category:hover,
+.awadhi-search-band .hero-banner-search__category.is-active {
+  border-bottom-color: #ffd166;
+  color: #fff;
+}
+
+.awadhi-search-band .hero-banner-search__input {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: #fff;
+  color: #7425b8;
+}
+
+.awadhi-search-band .hero-banner-search__input:focus-within {
+  border-color: #ffd166;
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.24);
+}
+
+.awadhi-search-band .hero-banner-search__submit {
+  background: linear-gradient(115deg, #ffb52e, #ff7d50);
+  color: #32104f;
+}
+
+.awadhi-search-band .hero-banner-search__submit:hover:not(:disabled) {
+  background: linear-gradient(115deg, #ffd166, #ff9768);
+}
+
+.hero-banner {
+  background:
+    linear-gradient(105deg, rgba(55, 11, 99, 0.82), rgba(102, 27, 154, 0.62) 55%, rgba(49, 13, 96, 0.78)),
+    url("/images/about/arch-dusk-skyline.webp") center 48% / cover no-repeat;
+}
+
+.hero-heritage-script {
+  color: #ffd166;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: clamp(1.35rem, 2.3vw, 2rem);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.35;
+}
+
+.hero-heritage-script.script-accent,
+.script-accent,
+.heritage-panel__script {
+  font-style: normal;
+}
+
+.menu-marquee {
+  border-color: rgba(91, 20, 131, 0.32);
+  background: linear-gradient(90deg, #ffcf63, #ff9a67 46%, #f7a9d8);
+  color: #35104f;
+}
+
+.heritage-menu-section {
+  background-color: #fffaf0;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(139, 43, 226, 0.1) 1px, transparent 0),
+    linear-gradient(135deg, rgba(255, 247, 224, 0.96), rgba(253, 238, 255, 0.96));
+  background-size: 22px 22px, auto;
+}
+
+.heritage-product-card {
+  border-radius: 22px;
+  box-shadow: 0 14px 34px rgba(64, 28, 89, 0.13);
+}
+
+.heritage-product-card:hover {
+  box-shadow: 0 22px 42px rgba(64, 28, 89, 0.2);
+}
+
+.heritage-story {
+  background-color: #4a1476;
+  background-image:
+    linear-gradient(100deg, rgba(53, 12, 95, 0.8), rgba(128, 27, 173, 0.62)),
+    url("/images/about/arch-dusk-arches.webp");
+  background-position: center;
+  background-size: cover;
+}
+
+.how-section {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(173, 68, 229, 0.13), transparent 30%),
+    repeating-linear-gradient(45deg, rgba(119, 49, 171, 0.035) 0 1px, transparent 1px 18px),
+    linear-gradient(130deg, #fff4e8, #f8edff 55%, #fff8df);
+}
+
+.how-section .how-heading h2,
+.how-section .how-step h3 {
+  color: #32104f;
+}
+
+.how-section .how-step p {
+  color: #534261;
+}
+
+.how-section .how-step h3 {
+  font-style: normal;
+}
+
+.how-section .how-cta {
+  border-color: #8b2be2;
+  background: linear-gradient(110deg, #8b2be2, #c026d3);
+  color: #fff;
+}
+
+.how-section .how-cta:hover {
+  background: linear-gradient(110deg, #7421c9, #a21caf);
+}
+
+.awadhi-bulk-section {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(105deg, rgba(39, 9, 62, 0.94), rgba(91, 20, 137, 0.86)),
+    url("/images/about/arch-violet.webp") center 44% / cover no-repeat;
+}
+
+.awadhi-bulk-order>.reveal h2,
+.awadhi-bulk-order>.reveal p:last-child {
+  color: #fff;
+}
+
+.awadhi-bulk-fields {
+  border: 1px solid rgba(255, 209, 102, 0.7);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.97);
+}
+
+.awadhi-bulk-aside {
+  background:
+    linear-gradient(125deg, rgba(115, 28, 172, 0.76), rgba(42, 8, 66, 0.86)),
+    url("/images/about/arch-dusk-skyline.webp") center / cover no-repeat;
+}
+
+.awadhi-bulk-submit button {
+  border-radius: 9999px;
+  background: linear-gradient(110deg, #ffb52e, #ff7d50);
+  color: #32104f;
+}
+
+.awadhi-bulk-submit button:hover {
+  background: linear-gradient(110deg, #ffd166, #ff9768);
+}
+
+.awadhi-bulk-submit p {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.heritage-cuisine {
+  background-color: #fff8e9;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(240, 96, 123, 0.12) 1px, transparent 0),
+    linear-gradient(135deg, #fff4df, #ffe9f0 58%, #f4eaff);
+  background-size: 22px 22px, auto;
+  color: #32104f;
+}
+
+.heritage-cuisine .heritage-panel__title {
+  color: #32104f;
+}
+
+.heritage-cuisine .heritage-panel__paragraph {
+  color: #50415d;
+}
+
+.heritage-cuisine .heritage-panel__eyebrow {
+  color: #8b2be2;
+}
+
+.awadhi-why-us h2,
+.awadhi-why-us .eyebrow,
+.awadhi-why-us .eyebrow::before {
+  color: #fff;
+}
+
+.awadhi-why-card {
+  border-color: rgba(255, 209, 102, 0.65);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.awadhi-why-card>span {
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff9a4f, #e942a8);
+  color: #fff;
+}
+
+.awadhi-why-card h3 {
+  color: #32104f;
+  font-style: normal;
+}
+
+.awadhi-why-card p,
+.awadhi-whats-new,
+.awadhi-whats-new h2,
+.awadhi-whats-new h3,
+.awadhi-cta-banner h2,
+.awadhi-faq h2,
+.awadhi-testimonial-card blockquote,
+.awadhi-footer {
+  font-style: normal;
+}
+
+.awadhi-whats-new {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(128, 48, 177, 0.09) 1px, transparent 0),
+    linear-gradient(135deg, #fff7e8, #f5edff);
+  background-size: 24px 24px, auto;
+}
+
+.awadhi-whats-new article {
+  border-color: rgba(139, 43, 226, 0.23);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.awadhi-whats-new article>span {
+  border-radius: 9999px;
+  /* background: linear-gradient(110deg, #8b2be2, #d43baf); */
+  color: #fff;
+}
+
+.awadhi-frozen-banner>.reveal>div {
+  background:
+    linear-gradient(100deg, rgba(49, 10, 91, 0.78), rgba(115, 24, 164, 0.62)),
+    url("/images/about/arch-dusk-skyline.webp") center 44% / cover no-repeat;
+}
+
+.awadhi-frozen-banner h2,
+.awadhi-frozen-banner p {
+  color: #fff;
+}
+
+.awadhi-faq {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255, 154, 103, 0.16) 1px, transparent 0),
+    linear-gradient(135deg, #fff4e7, #fff9e8 60%, #f5edff);
+  background-size: 24px 24px, auto;
+}
+
+.awadhi-faq>div.grid>div {
+  border-radius: 18px;
+  border-color: rgba(139, 43, 226, 0.22);
+}
+
+.awadhi-testimonials {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(213, 59, 175, 0.1) 1px, transparent 0),
+    linear-gradient(130deg, #fff0e8, #ffe8f2 54%, #f7edff);
+  background-size: 22px 22px, auto;
+}
+
+.awadhi-testimonial-card {
+  border-radius: 22px;
+  border-color: rgba(231, 103, 130, 0.35);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.awadhi-cta-banner>.reveal>div {
+  background:
+    linear-gradient(105deg, rgba(50, 11, 93, 0.76), rgba(126, 28, 176, 0.6)),
+    url("/images/about/arch-dusk-arches.webp") center 45% / cover no-repeat;
+}
+
+.awadhi-cta-banner a {
+  border-radius: 9999px;
+  background: linear-gradient(110deg, #ffbd45, #ff8356);
+  color: #32104f;
+}
+
+.awadhi-cta-banner a:hover {
+  background: linear-gradient(110deg, #ffd166, #ff9b72);
+}
+
+.admin-workspace,
+.admin-workspace * {
+  font-family: Arial, Tahoma, Aptos, sans-serif;
+  font-style: normal;
+}
+
+@media (max-width: 639px) {
+  .awadhi-header-inner {
+    height: 92px;
+    gap: 0.5rem;
+  }
+
+  .awadhi-brand-lockup {
+    gap: 8px;
+  }
+
+  .awadhi-brand-lockup>a,
+  .awadhi-brand-lockup img {
+    height: 62px;
+  }
+
+  .awadhi-brand-lockup>a {
+    width: 66px;
+  }
+
+  .awadhi-brand-name {
+    font-size: 1.2rem;
+  }
+
+  .awadhi-brand-tagline {
+    font-size: 0.58rem;
+    letter-spacing: 0;
+  }
+
+}
+
 .awadhi-header-inner {
   position: relative;
   gap: 1.25rem;
@@ -2163,11 +2451,6 @@ h2.serif {
   font-weight: 700;
   letter-spacing: 0.035em;
   white-space: nowrap;
-}
-
-.awadhi-header-fssai {
-  display: inline-flex;
-  align-items: center;
 }
 
 .awadhi-header-control {
@@ -2328,7 +2611,19 @@ white-space: nowrap;
 }
 
 .awadhi-header-bag__count {
-  display: none;
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 9999px;
+  background: #4a2477;
+  padding: 0 4px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .awadhi-mobile-nav a,
@@ -2364,10 +2659,6 @@ white-space: nowrap;
     font-size: 15px;
   }
 
-  .awadhi-header-fssai svg {
-    width: 86px;
-    height: auto;
-  }
 }
 
 @media (max-width: 639px) {
@@ -2392,11 +2683,6 @@ white-space: nowrap;
 
   .awadhi-brand-name {
     display: none;
-  }
-
-  .awadhi-header-fssai svg {
-    width: 72px;
-    height: auto;
   }
 
   .awadhi-brand-title {
@@ -2427,21 +2713,6 @@ white-space: nowrap;
     display: none;
   }
 
-  .awadhi-header-bag__count {
-    position: absolute;
-    right: -4px;
-    top: -4px;
-    display: grid;
-    min-width: 18px;
-    height: 18px;
-    place-items: center;
-    border-radius: 9999px;
-    background: #4a2477;
-    padding: 0 4px;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-  }
 }
 
 @media (max-width: 1535px) {
@@ -2518,10 +2789,6 @@ white-space: nowrap;
     font-size: 15px;
   }
 
-  .awadhi-header-fssai svg {
-    width: 86px;
-    height: auto;
-  }
 }
 
 .awadhi-shell {
@@ -2745,12 +3012,6 @@ white-space: nowrap;
 
 .heritage-panel__title {
   font-size: clamp(2.55rem, 4.1vw, 4.45rem);
-}
-
-.heritage-cuisine__visual {
-  background:
-    radial-gradient(ellipse at 50% 68%, rgba(147, 76, 48, 0.32), transparent 49%),
-    linear-gradient(145deg, #391725, #21101d 70%);
 }
 
 .awadhi-feature-strip {
@@ -3001,19 +3262,47 @@ white-space: nowrap;
 }
 
 .awadhi-bulk-section {
-  background: #e9ded8;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #173b4e;
+}
+
+.awadhi-bulk-section::before,
+.awadhi-bulk-section::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.awadhi-bulk-section::before {
+  z-index: -2;
+  background: url("/images/about/arch-dusk-skyline.webp") center 44% / cover no-repeat;
+  filter: hue-rotate(-90deg) saturate(0.75) brightness(0.62);
+}
+
+.awadhi-bulk-section::after {
+  z-index: -1;
+  background: linear-gradient(110deg, rgba(7, 28, 44, 0.96), rgba(13, 64, 78, 0.9) 54%, rgba(12, 82, 86, 0.74));
 }
 
 .awadhi-bulk-order {
+  position: relative;
+  z-index: 1;
   max-width: 1180px;
 }
 
 .awadhi-bulk-order>.reveal h2 {
-  color: #2d1039;
+  color: #fff8ee;
+}
+
+.awadhi-bulk-order>.reveal .eyebrow {
+  color: #ffb27b;
 }
 
 .awadhi-bulk-order>.reveal p:last-child {
-  color: #716266;
+  color: rgba(255, 248, 238, 0.9);
 }
 
 .awadhi-bulk-form {
@@ -3021,23 +3310,23 @@ white-space: nowrap;
 }
 
 .awadhi-bulk-fields {
-  border-color: #d6c6bd;
-  border-radius: 0;
-  background: #fbf8f4;
+  border-color: rgba(255, 178, 123, 0.72);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.97);
 }
 
 .awadhi-bulk-fields h3 {
-  color: #2d1039;
+  color: #123b45;
 }
 
 .awadhi-bulk-fields label {
-  color: #4a3d3f;
+  color: #38525a;
 }
 
 .awadhi-bulk-fields input,
 .awadhi-bulk-fields select,
 .awadhi-bulk-fields textarea {
-  border-color: #d8c9c0;
+  border-color: #d5e0e0;
   border-radius: 0;
   background-color: #fffdfa;
   color: #281c1d;
@@ -3046,7 +3335,7 @@ white-space: nowrap;
 .awadhi-bulk-fields input:focus,
 .awadhi-bulk-fields select:focus,
 .awadhi-bulk-fields textarea:focus {
-  border-color: #8d6b38;
+  border-color: #117b82;
 }
 
 .awadhi-bulk-aside {
@@ -3055,17 +3344,15 @@ white-space: nowrap;
   align-items: flex-start;
   justify-content: center;
   padding: clamp(2rem, 5vw, 4rem);
-  border: 1px solid rgba(225, 194, 125, 0.65);
-  background:
-    radial-gradient(circle at 78% 18%, rgba(225, 194, 125, 0.12), transparent 34%),
-    linear-gradient(145deg, #311239, #1d1025);
+  border: 1px solid rgba(255, 178, 123, 0.65);
+  background: linear-gradient(135deg, rgba(11, 50, 68, 0.9), rgba(15, 102, 104, 0.82));
   color: #fff8ee;
 }
 
 .awadhi-bulk-aside::after {
   position: absolute;
   inset: 14px;
-  border: 1px solid rgba(225, 194, 125, 0.24);
+  border: 1px solid rgba(255, 178, 123, 0.34);
   content: "";
   pointer-events: none;
 }
@@ -3076,13 +3363,13 @@ white-space: nowrap;
   height: 48px;
   place-items: center;
   margin-bottom: 2rem;
-  border: 1px solid #c6a15b;
+  border: 1px solid #ffb27b;
   border-radius: 50%;
-  color: #e5c777;
+  color: #ffb27b;
 }
 
 .awadhi-bulk-aside .eyebrow {
-  color: #e5c777;
+  color: #ffb27b;
   font-size: 10px;
   letter-spacing: 0.18em;
 }
@@ -3104,17 +3391,17 @@ white-space: nowrap;
 }
 
 .awadhi-bulk-submit button {
-  border-radius: 0;
-  background: #2d1039;
-  color: #f0d8a1;
+  border-radius: 9999px;
+  background: linear-gradient(110deg, #ffb36b, #ff7c68);
+  color: #173b4e;
 }
 
 .awadhi-bulk-submit button:hover {
-  background: #641b2d;
+  background: linear-gradient(110deg, #ffc17f, #ff927f);
 }
 
 .awadhi-bulk-submit p {
-  color: #716266;
+  color: rgba(255, 248, 238, 0.84);
 }
 
 .awadhi-why-us {
@@ -3186,8 +3473,8 @@ white-space: nowrap;
 }
 
 .awadhi-frozen-banner>.reveal>div {
-  border: 1px solid #d8c8bd;
-  border-radius: 0;
+  /* border: 1px solid #d8c8bd; */
+  /* border-radius: 0; */
   background: #f2ebe6;
 }
 
@@ -3361,5 +3648,777 @@ white-space: nowrap;
   .awadhi-footer-links,
   .awadhi-footer-link-grid {
     display: block;
+  }
+}
+
+.awadhi-shell [class] {
+  font-style: normal;
+}
+
+.awadhi-search-band {
+  background: linear-gradient(105deg, #370b63, #661b9a 55%, #310d60);
+}
+
+.hero-banner {
+  background:
+    linear-gradient(105deg, rgba(55, 11, 99, 0.82), rgba(102, 27, 154, 0.62) 55%, rgba(49, 13, 96, 0.78)),
+    url("/images/about/arch-dusk-skyline.webp") center 48% / cover no-repeat;
+}
+
+.heritage-story {
+  background-color: #4a1476;
+  background-image:
+    linear-gradient(100deg, rgba(53, 12, 95, 0.8), rgba(128, 27, 173, 0.62)),
+    url("/images/about/arch-dusk-arches.webp");
+  background-position: center;
+  background-size: cover;
+}
+
+.heritage-cuisine {
+  background-color: #fff8e9;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(240, 96, 123, 0.12) 1px, transparent 0),
+    linear-gradient(135deg, #fff4df, #ffe9f0 58%, #f4eaff);
+  background-size: 22px 22px, auto;
+}
+
+.cuisines-gradient-panel {
+  color: #fff;
+  font-family: Arial, Tahoma, sans-serif;
+}
+
+.cuisines-gradient-panel__inner {
+  width: min(100% - 48px, 1080px);
+  margin-inline: auto;
+  padding-block: clamp(4rem, 7vw, 7rem);
+}
+
+.cuisines-gradient-panel__copy {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.cuisines-gradient-panel__eyebrow {
+  margin: 0 0 16px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.cuisines-gradient-panel__title {
+  margin: 0;
+  color: #fff;
+  font-family: Arial, Tahoma, sans-serif;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.cuisines-gradient-panel__paragraph {
+  max-width: 720px;
+  margin: 18px 0 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.cuisines-gradient-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.cuisines-gradient-panel__card {
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.cuisines-gradient-panel__card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.cuisines-gradient-panel__card h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cuisines-gradient-panel__card p {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cuisines-gradient-panel__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cuisines-gradient-panel__link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .cuisines-gradient-panel__inner {
+    width: min(100% - 32px, 1080px);
+    padding-block: 42px;
+  }
+
+  .cuisines-gradient-panel__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#product-title {
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  line-height: 1.15;
+}
+
+#register-dialog-title {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+/* Storefront: vibrant gradients, patterned light panels and readable brand type */
+.awadhi-topbar,
+.awadhi-header {
+  border-color: rgba(255, 202, 92, 0.58);
+  background: linear-gradient(108deg, #07334f 0%, #0c6078 52%, #124b82 100%);
+  color: #fffaf0;
+}
+
+.awadhi-header {
+  box-shadow: 0 8px 26px rgba(5, 33, 54, 0.3);
+}
+
+.awadhi-topbar a:hover,
+.awadhi-header nav a[aria-current="page"] {
+  color: #ffe08a;
+}
+
+.awadhi-topbar-feedback {
+  color: #ffe08a;
+}
+
+.awadhi-topbar-feedback:hover {
+  color: #fff;
+}
+
+.awadhi-brand-name {
+  display: block;
+  color: #fff;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: clamp(1.55rem, 2.4vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  text-transform: none;
+  text-shadow: 0 2px 18px rgba(3, 25, 41, 0.3);
+}
+
+.awadhi-brand-tagline {
+  color: #ffe08a;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: clamp(0.65rem, 0.9vw, 0.78rem);
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.awadhi-mobile-nav {
+  background: linear-gradient(110deg, #07334f, #0c6078 55%, #124b82);
+}
+
+.awadhi-search-band {
+  background: linear-gradient(108deg, #082f52 0%, #08768b 52%, #15518b 100%);
+  box-shadow: 0 10px 24px rgba(5, 33, 54, 0.22);
+}
+
+.awadhi-search-band__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+}
+
+.awadhi-search-band .hero-banner-search__categories {
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.awadhi-search-band .hero-banner-search__row {
+  margin-top: 0;
+}
+
+.awadhi-search-band .hero-banner-search__category {
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-style: normal;
+}
+
+.awadhi-search-band .hero-banner-search__input {
+  color: #08768b;
+}
+
+.awadhi-search-band .hero-banner-search__submit {
+  background: linear-gradient(110deg, #ffbd45, #ff824f);
+  color: #17364b;
+}
+
+.awadhi-search-band .hero-banner-search__submit:hover:not(:disabled) {
+  background: linear-gradient(110deg, #ffe08a, #ff9a67);
+}
+
+.hero-banner {
+  border-bottom-color: #ffbd45;
+  background: #092f4f;
+}
+
+.hero-banner::after {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: url("/images/about/arch-dusk-skyline.webp") center 48% / cover no-repeat;
+  content: "";
+  filter: hue-rotate(-90deg) saturate(0.78) brightness(0.64);
+  pointer-events: none;
+}
+
+.hero-banner::before {
+  z-index: -1;
+  background-image:
+    linear-gradient(105deg, rgba(5, 28, 52, 0.94), rgba(7, 76, 100, 0.82) 55%, rgba(7, 48, 80, 0.88)),
+    radial-gradient(circle at center, transparent 0 6px, rgba(255, 209, 102, 0.13) 6.5px 7px, transparent 7.5px),
+    repeating-linear-gradient(60deg, transparent 0 18px, rgba(255, 209, 102, 0.07) 18.5px 19.5px, transparent 20px 36px),
+    repeating-linear-gradient(-60deg, transparent 0 18px, rgba(255, 209, 102, 0.07) 18.5px 19.5px, transparent 20px 36px);
+  opacity: 1;
+}
+
+.hero-heritage-title {
+  font-size: clamp(2.25rem, 4vw, 4rem);
+  font-style: normal;
+  line-height: 1.08;
+  text-transform: none;
+}
+
+.hero-heritage-script {
+  margin-top: 0.65rem;
+  color: #ffe08a;
+  font-family: inherit;
+  font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.menu-marquee {
+  background: linear-gradient(90deg, #ffcf63, #ff9a67 48%, #54c4bd);
+  color: #17364b;
+}
+
+.menu-marquee__item {
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-style: normal;
+  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  font-weight: 600;
+}
+
+.heritage-menu-section {
+  background-color: #fff9eb;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(8, 118, 139, 0.13) 1px, transparent 0),
+    repeating-linear-gradient(45deg, transparent 0 22px, rgba(255, 154, 103, 0.07) 22px 23px, transparent 23px 44px),
+    linear-gradient(135deg, #fff9eb, #fff0dc);
+  background-size: 24px 24px, 44px 44px, auto;
+}
+
+.awadhi-menu-header h2 {
+  color: #17364b;
+}
+
+.awadhi-menu-filters > div:first-child button.bg-\[\#0e7490\] {
+  border-color: #0e7490;
+  background: linear-gradient(110deg, #087e8b, #2563a6);
+  color: #fff;
+}
+
+.how-section {
+  background-color: #f0f8f6;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(9, 112, 132, 0.12) 1px, transparent 0),
+    linear-gradient(135deg, #f8fbef, #e8f5f4 58%, #fff1df);
+  background-size: 24px 24px, auto;
+}
+
+.how-section .how-heading h2,
+.how-section .how-step h3 {
+  color: #17364b;
+}
+
+.how-section .how-step p {
+  color: #536873;
+}
+
+.how-section .how-cta {
+  background: linear-gradient(110deg, #087e8b, #2563a6);
+  color: #fff;
+}
+
+.heritage-panel.heritage-story {
+  background:
+    linear-gradient(105deg, rgba(5, 38, 55, 0.84), rgba(7, 92, 91, 0.68)),
+    url("/images/about/arch-dusk-arches.webp") center 45% / cover no-repeat;
+}
+
+.awadhi-shell .awadhi-why-us {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #173b4e;
+  color: #fff8ee;
+}
+
+.awadhi-shell .awadhi-why-us::before,
+.awadhi-shell .awadhi-why-us::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.awadhi-shell .awadhi-why-us::before {
+  z-index: -2;
+  background: url("/images/about/arch-dusk-skyline.webp") center 44% / cover no-repeat;
+  filter: hue-rotate(-90deg) saturate(0.85) brightness(0.88);
+  opacity: 0.62;
+}
+
+.awadhi-shell .awadhi-why-us::after {
+  z-index: -1;
+  background: linear-gradient(110deg, rgba(7, 28, 44, 0.84), rgba(13, 64, 78, 0.72) 54%, rgba(12, 82, 86, 0.62));
+}
+
+.awadhi-shell .awadhi-why-us > div {
+  position: relative;
+  z-index: 1;
+}
+
+.awadhi-shell .awadhi-why-us h2 {
+  color: #fff8ee;
+}
+
+.awadhi-shell .awadhi-why-us .eyebrow,
+.awadhi-shell .awadhi-why-us .eyebrow::before {
+  color: #ffb27b;
+}
+
+.awadhi-shell .awadhi-why-card {
+  border-color: rgba(255, 178, 123, 0.5);
+  background: linear-gradient(145deg, #fff 0%, #fff5e3 100%);
+}
+
+.awadhi-shell .awadhi-why-card > span {
+  background: linear-gradient(135deg, #ff9a4f, #087e8b);
+}
+
+.awadhi-shell .awadhi-why-card h3 {
+  color: #17364b;
+  font-style: normal;
+}
+
+.awadhi-shell .awadhi-why-card p {
+  color: #536873;
+  font-style: normal;
+}
+
+.awadhi-shell .awadhi-whats-new {
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  overflow: hidden;
+  background: #fff8e8;
+}
+
+.awadhi-shell .awadhi-whats-new::before,
+.awadhi-shell .awadhi-whats-new::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.awadhi-shell .awadhi-whats-new::before {
+  z-index: -2;
+  background: url("/images/about/arch-dusk-skyline.webp") center 44% / cover no-repeat;
+  filter: hue-rotate(-90deg) saturate(0.82) brightness(0.95);
+  opacity: 0.58;
+}
+
+.awadhi-shell .awadhi-whats-new::after {
+  z-index: -1;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(14, 116, 144, 0.1) 1px, transparent 0) 0 0 / 24px 24px,
+    linear-gradient(135deg, rgba(255, 248, 232, 0.74), rgba(231, 246, 242, 0.7) 58%, rgba(255, 228, 207, 0.66));
+}
+
+.awadhi-shell .awadhi-whats-new > .reveal,
+.awadhi-shell .awadhi-whats-new > .grid {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1320px);
+  margin-inline: auto;
+}
+
+.awadhi-shell .awadhi-whats-new h2,
+.awadhi-shell .awadhi-whats-new article h3 {
+  color: #17364b;
+}
+
+.awadhi-shell .awadhi-whats-new article {
+  border-color: rgba(14, 116, 144, 0.24);
+  background: linear-gradient(145deg, #fff 0%, #fff5e3 100%);
+}
+
+.awadhi-shell .awadhi-whats-new article > span {
+  background: linear-gradient(110deg, #ffb36b, #ff7c68);
+  color: #173b4e;
+}
+
+.awadhi-shell .awadhi-whats-new article p {
+  color: #536873;
+}
+
+.awadhi-shell .awadhi-frozen-banner {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(110deg, rgba(7, 28, 44, 0.84), rgba(13, 64, 78, 0.72) 54%, rgba(12, 82, 86, 0.62)),
+    url("/images/about/arch-dusk-arches.webp") center 44% / cover no-repeat;
+}
+
+.awadhi-shell .awadhi-frozen-banner > .reveal > div {
+  border-color: rgba(255, 178, 123, 0.55);
+  background:
+    linear-gradient(110deg, rgba(7, 35, 51, 0.84), rgba(12, 75, 82, 0.74)),
+    url("/images/about/arch-dusk-skyline.webp") center 44% / cover no-repeat;
+}
+
+.awadhi-shell .awadhi-frozen-banner h2 {
+  color: #fff8ee;
+}
+
+.awadhi-shell .awadhi-frozen-banner p {
+  color: rgba(255, 248, 238, 0.88);
+}
+
+.awadhi-shell .awadhi-frozen-banner > .reveal p:first-of-type {
+  color: #ffb27b;
+}
+
+.awadhi-shell .awadhi-frozen-banner a {
+  background: linear-gradient(110deg, #ffb36b, #ff7c68);
+  color: #173b4e;
+}
+
+.awadhi-shell .awadhi-faq {
+  max-width: none;
+  background-color: #fff8e8;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(14, 116, 144, 0.1) 1px, transparent 0),
+    linear-gradient(135deg, rgba(255, 248, 232, 0.76), rgba(231, 246, 242, 0.72) 58%, rgba(255, 228, 207, 0.68)),
+    url("/images/about/arch-dusk-arches.webp");
+  background-position: 0 0, center, center 42%;
+  background-size: 24px 24px, auto, cover;
+}
+
+.awadhi-shell .awadhi-faq > .reveal,
+.awadhi-shell .awadhi-faq > .grid {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 900px);
+  margin-inline: auto;
+}
+
+.awadhi-shell .awadhi-faq h2 {
+  color: #17364b;
+}
+
+.awadhi-shell .awadhi-faq > .reveal > p {
+  color: #bd5d3d;
+}
+
+.awadhi-shell .awadhi-faq > div.grid > div {
+  border-color: rgba(14, 116, 144, 0.24);
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.awadhi-shell .awadhi-faq button span {
+  color: #17364b;
+}
+
+.awadhi-shell .awadhi-faq button + div p {
+  color: #536873;
+}
+
+.awadhi-shell .awadhi-testimonials {
+  max-width: none;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #173b4e;
+}
+
+.awadhi-shell .awadhi-testimonials::before,
+.awadhi-shell .awadhi-testimonials::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.awadhi-shell .awadhi-testimonials::before {
+  z-index: -2;
+  background: url("/images/about/arch-dusk-arches.webp") center 44% / cover no-repeat;
+  filter: hue-rotate(-90deg) saturate(0.85) brightness(0.88);
+  opacity: 0.62;
+}
+
+.awadhi-shell .awadhi-testimonials::after {
+  z-index: -1;
+  background: linear-gradient(110deg, rgba(7, 28, 44, 0.84), rgba(13, 64, 78, 0.72) 54%, rgba(12, 82, 86, 0.62));
+}
+
+.awadhi-shell .awadhi-testimonials > div {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1320px);
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+.awadhi-shell .awadhi-testimonials h2 {
+  color: #fff8ee;
+}
+
+.awadhi-shell .awadhi-testimonials > div:first-child > p {
+  color: #ffb27b;
+}
+
+.awadhi-shell .awadhi-testimonial-card {
+  border-color: rgba(255, 178, 123, 0.5);
+  background: linear-gradient(145deg, #fff 0%, #fff7e8 100%);
+}
+
+.awadhi-shell .awadhi-testimonial-card blockquote {
+  color: #36525b;
+  font-style: normal;
+}
+
+.awadhi-shell .awadhi-testimonial-card figcaption > span:first-child {
+  background: linear-gradient(135deg, #ff9a4f, #087e8b);
+  color: #fff;
+}
+
+.awadhi-shell .awadhi-testimonial-card figcaption span span:first-child {
+  color: #17364b;
+}
+
+.awadhi-shell .awadhi-testimonials a {
+  background: linear-gradient(110deg, #ffb36b, #ff7c68);
+  color: #173b4e;
+}
+
+.awadhi-shell .awadhi-cta-banner {
+  max-width: none;
+  background-color: #fff8e8;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(14, 116, 144, 0.1) 1px, transparent 0),
+    linear-gradient(135deg, #fff8e8, #e8f4f0 58%, #ffe8d9);
+  background-size: 24px 24px, auto;
+}
+
+.awadhi-shell .awadhi-cta-banner > .reveal {
+  width: min(100%, 1320px);
+  margin-inline: auto;
+}
+
+.awadhi-shell .awadhi-cta-banner > .reveal > div {
+  background:
+    linear-gradient(105deg, rgba(255, 246, 232, 0.72), rgba(255, 226, 205, 0.66) 52%, rgba(220, 244, 238, 0.62)),
+    url("/images/about/arch-dusk-arches.webp") center 45% / cover no-repeat;
+  border: 1px solid rgba(14, 116, 144, 0.24);
+  box-shadow: 0 18px 48px rgba(23, 54, 75, 0.12);
+}
+
+.awadhi-shell .awadhi-cta-banner > .reveal > div > .absolute {
+  border-color: rgba(23, 54, 75, 0.14);
+}
+
+.awadhi-shell .awadhi-cta-banner h2 {
+  color: #17364b;
+}
+
+.awadhi-shell .awadhi-cta-banner p {
+  color: #536873;
+}
+
+.awadhi-shell .awadhi-cta-banner .relative > div:first-child > p:first-child {
+  color: #bd5d3d;
+}
+
+.awadhi-shell .awadhi-cta-banner a {
+  background: linear-gradient(110deg, #087e8b, #2563a6);
+  color: #fff;
+}
+
+.awadhi-footer {
+  background: linear-gradient(110deg, #07334f, #0c6078 52%, #124b82);
+  font-style: normal;
+}
+
+.awadhi-shell .script-accent,
+.awadhi-shell .hero-heritage-script,
+.awadhi-shell .heritage-panel__script,
+.awadhi-shell .menu-marquee__item {
+  font-style: normal;
+}
+
+.awadhi-shell .heritage-panel.heritage-story::before {
+  background-image:
+    url("/images/about/arch-dusk-skyline.webp"),
+    radial-gradient(circle at center, transparent 0 6px, rgba(216, 183, 93, 0.13) 6.5px 7px, transparent 7.5px),
+    repeating-linear-gradient(60deg, transparent 0 18px, rgba(216, 183, 93, 0.07) 18.5px 19.5px, transparent 20px 36px),
+    repeating-linear-gradient(-60deg, transparent 0 18px, rgba(216, 183, 93, 0.07) 18.5px 19.5px, transparent 20px 36px);
+  background-position: center 44%, 0 0, 0 0, 0 0;
+  background-size: cover, 32px 32px, 48px 83px, 48px 83px;
+  background-repeat: no-repeat, repeat, repeat, repeat;
+  filter: hue-rotate(-90deg) saturate(0.82) brightness(0.88);
+  opacity: 0.46;
+}
+
+.heritage-story .heritage-panel__title {
+  font-size: clamp(2.15rem, 3.3vw, 3.8rem);
+}
+
+.awadhi-shell .heritage-cuisine__backdrop {
+  object-position: center 48%;
+  opacity: 0.34;
+  filter: hue-rotate(-90deg) saturate(0.85) brightness(0.9);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+}
+
+@media (max-width: 900px) {
+  .awadhi-search-band__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .awadhi-search-band .hero-banner-search__categories {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  }
+}
+
+@media (max-width: 639px) {
+  .awadhi-brand-name {
+    display: block;
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+
+  .awadhi-brand-tagline {
+    font-size: 0.54rem;
+    letter-spacing: 0;
+  }
+
+  .awadhi-brand-lockup {
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .awadhi-topbar-feedback {
+    padding-inline: 2px;
+  }
+}
+
+.awadhi-header-inner {
+  min-width: 0;
+  gap: clamp(0.5rem, 1.4vw, 1.25rem);
+}
+
+.awadhi-brand-lockup {
+  min-width: 0;
+  flex: 0 1 auto;
+  gap: clamp(6px, 0.8vw, 12px);
+}
+
+.awadhi-brand-text {
+  min-width: 0;
+}
+
+.awadhi-header-fssai {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.awadhi-header-fssai svg {
+  display: block;
+  width: 84px;
+  height: auto;
+}
+
+.awadhi-primary-nav {
+  min-width: 0;
+  gap: clamp(10px, 1.1vw, 18px);
+}
+
+.awadhi-primary-nav a {
+  font-size: clamp(11px, 0.9vw, 13px);
+}
+
+.awadhi-header-actions {
+  flex: 0 0 auto;
+  gap: clamp(4px, 0.6vw, 9px);
+}
+
+.awadhi-header-bag {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding-inline: 12px;
+}
+
+@media (max-width: 639px) {
+  .awadhi-header-fssai {
+    display: none;
+  }
+
+  .awadhi-header-bag {
+    min-width: 40px;
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1279px) {
+  .awadhi-header-fssai svg {
+    width: 72px;
   }
 }

@@ -28,12 +28,13 @@ export async function GET() {
           allergenAdvice: products.allergenAdvice,
           galleryImages: products.galleryImages,
           nutrition: products.nutrition,
+          translations: products.translations,
         })
         .from(products)
         .where(eq(products.isActive, true))
         .orderBy(asc(products.name)),
       db
-        .select({ name: categories.name })
+        .select({ name: categories.name, translations: categories.translations })
         .from(categories)
         .where(eq(categories.isActive, true))
         .orderBy(asc(categories.sortOrder), asc(categories.name)),
@@ -57,7 +58,7 @@ export async function GET() {
           ratingCount: rating?.ratingCount ?? 0,
         };
       }),
-      categories: categoryRecords.map(({ name }) => name.trim()),
+      categories: categoryRecords.map(({ name, translations }) => ({ name: name.trim(), translations })),
     });
   } catch (error) {
     console.error("Could not load storefront products:", error);

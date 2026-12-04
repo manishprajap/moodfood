@@ -1,3 +1,5 @@
+import type { ProductTranslations } from "./localized-content";
+
 export type Product = {
   id: string;
   name: string;
@@ -24,6 +26,7 @@ export type Product = {
     carbohydratesGrams: number;
     fatGrams: number;
   } | null;
+  translations?: ProductTranslations | null;
 };
 
 function labeledProduct(product: Omit<Product, "pack" | "weightGrams">): Product {

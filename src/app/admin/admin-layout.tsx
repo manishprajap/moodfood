@@ -31,7 +31,7 @@ export default function AdminLayout({
   );
 
   return (
-    <main className="min-h-screen bg-[#f7f5ef] text-[#28271f]">
+    <main className="admin-workspace min-h-screen bg-[#f7f5ef] text-[#28271f]">
       <AdminSidebar
         section={section}
         open={mobileSidebar}

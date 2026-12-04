@@ -1,0 +1,262 @@
+/* ==========================================================
+   Cuisines: soft rose / peach / lilac background (like the
+   "Ready to eat" banner) + dish gallery filling the right side
+   ========================================================== */
+
+.heritage-panel.heritage-cuisine {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(3.5rem, 7vw, 6rem) 1.25rem;
+  background: linear-gradient(115deg, #f3dcd8 0%, #f8cfc9 36%, #e9cdd5 68%, #d7d0e3 100%);
+}
+
+/* Monument silhouette watermark */
+.heritage-cuisine__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 85%;
+  opacity: 0.15;
+  mix-blend-mode: multiply;
+  filter: sepia(0.7) saturate(1.8) hue-rotate(-25deg);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 45%, transparent 85%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 45%, transparent 85%);
+  pointer-events: none;
+}
+
+/* Concentric rings, top right */
+.heritage-panel.heritage-cuisine::before {
+  content: "";
+  position: absolute;
+  top: -14rem;
+  right: -10rem;
+  z-index: -2;
+  width: 30rem;
+  height: 30rem;
+  border: 1px solid rgba(90, 70, 110, 0.22);
+  border-radius: 50%;
+  outline: 1px solid rgba(90, 70, 110, 0.18);
+  outline-offset: 2.2rem;
+  pointer-events: none;
+}
+
+/* Sparkles */
+.heritage-panel.heritage-cuisine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(163, 92, 192, 0.8) 0 2px, transparent 3px),
+    radial-gradient(circle at 24% 78%, rgba(230, 190, 90, 0.9) 0 2px, transparent 3px),
+    radial-gradient(circle at 46% 12%, rgba(163, 92, 192, 0.6) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 62% 90%, rgba(163, 92, 192, 0.8) 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 93% 62%, rgba(163, 92, 192, 0.8) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 70% 70%, rgba(230, 190, 90, 0.8) 0 1.5px, transparent 2.5px);
+  pointer-events: none;
+}
+
+/* ---------- Layout ---------- */
+
+.heritage-panel.heritage-cuisine .heritage-panel__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .heritage-panel.heritage-cuisine .heritage-panel__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+}
+
+/* ---------- Copy ---------- */
+
+.heritage-cuisine .heritage-panel__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: #b5532e;
+  letter-spacing: 0.2em;
+}
+
+.heritage-cuisine .heritage-panel__eyebrow span {
+  display: inline-block;
+  width: 2.5rem;
+  height: 1px;
+  background: #b5532e;
+}
+
+.heritage-cuisine .heritage-panel__title {
+  color: #17344a;
+}
+
+.heritage-cuisine .heritage-panel__paragraph {
+  max-width: 34rem;
+  color: #5d6b78;
+  line-height: 1.7;
+}
+
+/* ---------- Awadhi card (whole card is a link) ---------- */
+
+.heritage-cuisine__grid {
+  display: block;
+  width: 100%;
+  max-width: 21rem;
+  margin-top: 1.5rem;
+  border: 1px solid rgba(96, 170, 190, 0.5);
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 240, 225, 0.62));
+  box-shadow: 0 14px 30px -18px rgba(23, 52, 74, 0.45);
+  color: inherit;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.heritage-cuisine__grid:hover,
+.heritage-cuisine__grid:focus-visible {
+  transform: translateY(-3px);
+  border-color: #b5532e;
+  box-shadow: 0 20px 36px -16px rgba(23, 52, 74, 0.5);
+}
+
+.heritage-cuisine__grid:focus-visible {
+  outline: 2px solid #b5532e;
+  outline-offset: 4px;
+}
+
+.heritage-cuisine__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 1rem 1.25rem 1.1rem;
+}
+
+.heritage-cuisine__name {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  color: #b5532e;
+}
+
+.heritage-cuisine__text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #5d6b78;
+}
+
+.heritage-cuisine__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #b5532e;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #b5532e;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.heritage-cuisine__grid:hover .heritage-cuisine__link,
+.heritage-cuisine__grid:focus-visible .heritage-cuisine__link {
+  background: #b5532e;
+  color: #fff;
+}
+
+/* ---------- Dish gallery (fills the right side) ---------- */
+
+.heritage-cuisine__gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 1rem;
+  height: clamp(22rem, 52vw, 34rem);
+}
+
+.heritage-cuisine__tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  background: #f0d9d2;
+  box-shadow: 0 22px 40px -22px rgba(23, 52, 74, 0.55);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.heritage-cuisine__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.heritage-cuisine__tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 28px 46px -22px rgba(23, 52, 74, 0.65);
+}
+
+.heritage-cuisine__tile:hover img {
+  transform: scale(1.05);
+}
+
+/* tall arch (mehrab) on the left */
+.heritage-cuisine__tile--a {
+  grid-row: 1 / span 2;
+  border-radius: 999px 999px 1.5rem 1.5rem;
+}
+
+/* rounded tile top right */
+.heritage-cuisine__tile--b {
+  border-radius: 1.5rem 1.5rem 1.5rem 4rem;
+}
+
+/* arch bottom right */
+.heritage-cuisine__tile--c {
+  border-radius: 4rem 4rem 1.5rem 1.5rem;
+}
+
+.heritage-cuisine__tag {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #17344a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heritage-cuisine__grid,
+  .heritage-cuisine__tile,
+  .heritage-cuisine__tile img,
+  .heritage-cuisine__link {
+    transition: none;
+  }
+  .heritage-cuisine__grid:hover,
+  .heritage-cuisine__tile:hover,
+  .heritage-cuisine__tile:hover img {
+    transform: none;
+  }
+}

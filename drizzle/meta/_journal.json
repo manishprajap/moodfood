@@ -71,6 +71,48 @@
       "when": 1796301390768,
       "tag": "0009_add_product_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1796382161319,
+      "tag": "0010_modern_madame_web",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1796407248650,
+      "tag": "0011_fresh_storm",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1796412714430,
+      "tag": "0012_dapper_vin_gonzales",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1796413148523,
+      "tag": "0013_ensure_cart_details_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1796413343918,
+      "tag": "0014_shallow_captain_britain",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "5",
+      "when": 1796414110629,
+      "tag": "0015_tiresome_quasar",
+      "breakpoints": true
     }
   ]
 }

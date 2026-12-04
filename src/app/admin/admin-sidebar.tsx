@@ -28,7 +28,7 @@ const workspaceItems: NavItem[] = [
   { name: "Orders", icon: PackageCheck },
   { name: "Reviews", icon: Star },
   { name: "Transactions", icon: Receipt },
-  { name: "Promotions", icon: Tag },
+  // { name: "Promotions", icon: Tag },
 ];
 const cmsItems: NavItem[] = [
   { name: "What's New", icon: Sparkles },

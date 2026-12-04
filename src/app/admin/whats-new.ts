@@ -1,6 +1,9 @@
+import { parseHindiTranslations, type WhatsNewTranslations } from "@/lib/localized-content";
+
 export type WhatsNewInput = {
   title: string;
   description: string;
+  translations?: WhatsNewTranslations | null;
   version?: string | null;
   releasedAt?: Date;
   isPublished?: boolean;
@@ -72,12 +75,21 @@ export function parseWhatsNewInput(body: unknown): ParseResult {
     isPublished = input.isPublished;
   }
 
+  const translations = parseHindiTranslations<"title" | "description">(
+    input.translations,
+    { title: 255, description: 10000 },
+  );
+  if ("error" in translations) return { error: translations.error };
+
   const data: WhatsNewInput = {
     title,
     description,
     version: version || null,
     isPublished,
   };
+  if (translations.value !== undefined) {
+    data.translations = translations.value;
+  }
 
   if (releasedAt) {
     data.releasedAt = releasedAt;

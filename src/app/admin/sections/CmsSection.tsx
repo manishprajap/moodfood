@@ -10,7 +10,6 @@ import {
   Image as ImageIcon,
   Loader2,
 } from "lucide-react";
-
 export type CmsField = {
   key: string;
   label: string;
@@ -20,10 +19,10 @@ export type CmsField = {
 };
 
 type Item = {
-  id: string;
+  id: string | number;
   order: number;
   active: boolean;
-  [k: string]: string | number | boolean;
+  [k: string]: unknown;
 };
 
 export type CmsSectionProps = {
@@ -100,7 +99,6 @@ export default function CmsSection({
         ])
       )
     );
-
     setOrder(item ? item.order : items.length + 1);
     setActive(item ? item.active : true);
 

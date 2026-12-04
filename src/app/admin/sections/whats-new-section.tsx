@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Clock3, Plus, Search, Sparkles } from "lucide-react";
+import { Clock3, Pencil, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import WhatsNewDialog from "../dialogs/whats-new-dialog";
 import { ROWS_PER_PAGE } from "../constants";
 import type { WhatsNewRecord } from "../types";
@@ -11,7 +11,7 @@ type WhatsNewSectionProps = {
   setError: (message: string) => void;
 };
 
-const GRID = "md:grid-cols-[minmax(200px,1fr)_minmax(240px,1.6fr)_0.5fr_0.5fr]";
+const GRID = "md:grid-cols-[minmax(200px,1fr)_minmax(240px,1.6fr)_0.5fr_0.5fr_88px]";
 
 const byNewest = (a: WhatsNewRecord, b: WhatsNewRecord) =>
   new Date(b.releasedAt).getTime() - new Date(a.releasedAt).getTime() || b.id - a.id;
@@ -23,6 +23,8 @@ export default function WhatsNewSection({ setError }: WhatsNewSectionProps) {
   const [entries, setEntries] = useState<WhatsNewRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingEntry, setEditingEntry] = useState<WhatsNewRecord | null>(null);
+  const [deletingEntryId, setDeletingEntryId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -64,6 +66,20 @@ export default function WhatsNewSection({ setError }: WhatsNewSectionProps) {
   const rangeStart = filtered.length === 0 ? 0 : (currentPage - 1) * ROWS_PER_PAGE + 1;
   const rangeEnd = Math.min(currentPage * ROWS_PER_PAGE, filtered.length);
 
+  async function deleteEntry(entry: WhatsNewRecord) {
+    if (!window.confirm(`Permanently delete "${entry.title}"?`)) return;
+    setDeletingEntryId(entry.id);
+    setError("");
+    try {
+      await requestJson(`/api/admin/whats-new/${entry.id}`, { method: "DELETE" });
+      setEntries((current) => current.filter((item) => item.id !== entry.id));
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "The update could not be deleted.");
+    } finally {
+      setDeletingEntryId(null);
+    }
+  }
+
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -72,7 +88,7 @@ export default function WhatsNewSection({ setError }: WhatsNewSectionProps) {
           <h2 className="serif mt-2 text-3xl sm:text-4xl">What’s new.</h2>
           <p className="mt-2 text-xs text-[#8b887e]">{entries.length} updates in your changelog</p>
         </div>
-        <button type="button" onClick={() => setDialogOpen(true)} className="inline-flex items-center gap-2 rounded-full bg-[#e95e25] px-4 py-3 text-[10px] font-extrabold text-white transition hover:bg-[#c94b18]"><Plus size={15} /> New update</button>
+        <button type="button" onClick={() => { setEditingEntry(null); setDialogOpen(true); }} className="inline-flex items-center gap-2 rounded-full bg-[#e95e25] px-4 py-3 text-[10px] font-extrabold text-white transition hover:bg-[#c94b18]"><Plus size={15} /> New update</button>
       </div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -85,7 +101,7 @@ export default function WhatsNewSection({ setError }: WhatsNewSectionProps) {
 
       <div className="overflow-hidden rounded-2xl border border-[#e8e4da] bg-[#fffdf9]">
         <div className={`hidden gap-3 border-b border-[#efebe3] bg-[#faf8f3] px-5 py-3 text-[9px] font-extrabold uppercase tracking-[0.1em] text-[#979387] md:grid ${GRID}`}>
-          <span>Update</span><span>Description</span><span>Released</span><span>Status</span>
+          <span>Update</span><span>Description</span><span>Released</span><span>Status</span><span className="text-right">Actions</span>
         </div>
         {rows.map((entry) => (
           <div key={entry.id} className={`grid gap-3 border-b border-[#f0ece4] px-4 py-4 last:border-b-0 sm:px-5 md:items-center ${GRID}`}>
@@ -99,6 +115,27 @@ export default function WhatsNewSection({ setError }: WhatsNewSectionProps) {
             <p className="line-clamp-2 text-[10px] leading-4 text-[#69665c]" title={entry.description}>{entry.description}</p>
             <span className="text-[10px] text-[#69665c]">{formatDate(entry.releasedAt)}</span>
             <span className={`w-fit rounded-full px-2.5 py-1 text-[9px] font-bold ${entry.isPublished ? "bg-[#eef2e7] text-[#61764a]" : "bg-[#f1eee8] text-[#8b887e]"}`}>{entry.isPublished ? "Published" : "Draft"}</span>
+            <div className="flex items-center gap-2 md:justify-end">
+              <button
+                type="button"
+                onClick={() => { setEditingEntry(entry); setDialogOpen(true); }}
+                title={`Edit ${entry.title}`}
+                aria-label={`Edit ${entry.title}`}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e6e1d7] text-[#68665d] transition hover:border-[#d95720] hover:bg-[#fff5ef] hover:text-[#d95720]"
+              >
+                <Pencil size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteEntry(entry)}
+                disabled={deletingEntryId === entry.id}
+                title={`Delete ${entry.title}`}
+                aria-label={`Delete ${entry.title}`}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#eee1db] text-[#a44d36] transition hover:bg-[#fbefeb] hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
           </div>
         ))}
         {filtered.length === 0 && (
@@ -123,10 +160,16 @@ export default function WhatsNewSection({ setError }: WhatsNewSectionProps) {
 
       {dialogOpen && (
         <WhatsNewDialog
-          onClose={() => setDialogOpen(false)}
-          onCreated={(entry) => {
-            setEntries((current) => [entry, ...current].sort(byNewest));
+          entry={editingEntry}
+          onClose={() => { setDialogOpen(false); setEditingEntry(null); }}
+          onSaved={(entry) => {
+            if (editingEntry) {
+              setEntries((current) => current.map((item) => item.id === entry.id ? entry : item).sort(byNewest));
+            } else {
+              setEntries((current) => [entry, ...current].sort(byNewest));
+            }
             setDialogOpen(false);
+            setEditingEntry(null);
           }}
         />
       )}

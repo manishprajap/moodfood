@@ -3,6 +3,7 @@ import { getDb } from "@/db"; // adjust to your Drizzle client
 import { cmsAboutUs } from "@/db/schema"; // adjust to your schema file
 import { isAdmin } from "@/lib/cms-auth";
 import { fail, json, readCommon, readId, toApi, unauthorized, validate } from "@/lib/cms-http";
+import { parseHindiTranslations } from "@/lib/localized-content";
 const SPEC = {
   title: { max: 150, required: true },
   body: { max: 10000, required: true },
@@ -35,6 +36,11 @@ export async function POST(req: Request) {
   if ("error" in parsed) return fail(parsed.error);
   const common = readCommon(body);
   if ("error" in common) return fail(common.error);
+  const translations = parseHindiTranslations<"title" | "body">(
+    body.translations,
+    { title: 150, body: 10000 },
+  );
+  if ("error" in translations) return fail(translations.error);
 
   const data = {
     title: parsed.values.title!,
@@ -42,6 +48,7 @@ export async function POST(req: Request) {
     imageUrl: parsed.values.imageUrl,
     displayOrder: common.order,
     isActive: common.active,
+    ...(translations.value === undefined ? {} : { translations: translations.value }),
   };
 
   try {

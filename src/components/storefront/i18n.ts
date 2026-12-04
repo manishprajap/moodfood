@@ -103,13 +103,27 @@ export function localizeProductText(value: string, language: Language) {
   return byLabel[value] ?? value;
 }
 
-export function localizeProduct(product: Product, language: Language): Product {
-  if (language === "en") return product;
+export function localizeProduct(product: Product, language: Language, categoryLabel?: string): Product {
+  const translation = product.translations?.hi;
+  if (language === "en" || !translation) {
+    if (language === "en") return product;
+    return {
+      ...product,
+      category: categoryLabel ?? localizeProductText(product.category, language),
+      cuisine: localizeProductText(product.cuisine, language),
+      badge: product.badge ? localizeProductText(product.badge, language) : undefined,
+    };
+  }
   return {
     ...product,
-    category: localizeProductText(product.category, language),
-    cuisine: localizeProductText(product.cuisine, language),
-    badge: product.badge ? localizeProductText(product.badge, language) : undefined,
+    category: categoryLabel ?? localizeProductText(product.category, language),
+    name: translation.name?.trim() || product.name,
+    cuisine: translation.cuisine?.trim() || localizeProductText(product.cuisine, language),
+    description: translation.description?.trim() || product.description,
+    badge: translation.badge?.trim() || (product.badge ? localizeProductText(product.badge, language) : undefined),
+    ingredients: translation.ingredients?.trim() || product.ingredients,
+    storageInstructions: translation.storageInstructions?.trim() || product.storageInstructions,
+    allergenAdvice: translation.allergenAdvice?.trim() || product.allergenAdvice,
   };
 }
 

@@ -8,17 +8,24 @@ import { Field, Toggle, inputClass } from "../ui";
 import { requestJson } from "../utils";
 
 type WhatsNewDialogProps = {
+  entry: WhatsNewRecord | null;
   onClose: () => void;
-  onCreated: (entry: WhatsNewRecord) => void;
+  onSaved: (entry: WhatsNewRecord) => void;
 };
 
-export default function WhatsNewDialog({ onClose, onCreated }: WhatsNewDialogProps) {
+function toLocalDateTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+export default function WhatsNewDialog({ entry, onClose, onSaved }: WhatsNewDialogProps) {
   const [form, setForm] = useState({
-    title: "",
-    version: "",
-    releasedAt: "",
-    description: "",
-    isPublished: true,
+    title: entry?.title ?? "",
+    version: entry?.version ?? "",
+    releasedAt: entry ? toLocalDateTime(entry.releasedAt) : "",
+    description: entry?.description ?? "",
+    isPublished: entry?.isPublished ?? true,
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -28,18 +35,21 @@ export default function WhatsNewDialog({ onClose, onCreated }: WhatsNewDialogPro
     setSaving(true);
     setError("");
     try {
-      const result = await requestJson<{ entry: WhatsNewRecord }>("/api/admin/whats-new", {
-        method: "POST",
-        body: JSON.stringify({
-          title: form.title,
-          description: form.description,
-          version: form.version.trim() || null,
-          // Omit the date to let the database default (now) apply.
-          releasedAt: form.releasedAt ? new Date(form.releasedAt).toISOString() : undefined,
-          isPublished: form.isPublished,
-        }),
-      });
-      onCreated(result.entry);
+      const result = await requestJson<{ entry: WhatsNewRecord }>(
+        entry ? `/api/admin/whats-new/${entry.id}` : "/api/admin/whats-new",
+        {
+          method: entry ? "PUT" : "POST",
+          body: JSON.stringify({
+            title: form.title,
+            description: form.description,
+            version: form.version.trim() || null,
+            // Omit the date to let the database default (now) apply.
+            releasedAt: form.releasedAt ? new Date(form.releasedAt).toISOString() : undefined,
+            isPublished: form.isPublished,
+          }),
+        },
+      );
+      onSaved(result.entry);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "The update could not be saved.");
     } finally {
@@ -53,7 +63,7 @@ export default function WhatsNewDialog({ onClose, onCreated }: WhatsNewDialogPro
         <div className="mb-5 flex items-start justify-between">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#b0714f]">Share the news</p>
-            <h2 id="whats-new-form-title" className="serif mt-1 text-2xl">New update</h2>
+            <h2 id="whats-new-form-title" className="serif mt-1 text-2xl">{entry ? "Edit update" : "New update"}</h2>
           </div>
           <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[#e9e3d8]" aria-label="Close update form"><X size={16} /></button>
         </div>
@@ -75,7 +85,7 @@ export default function WhatsNewDialog({ onClose, onCreated }: WhatsNewDialogPro
 
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="rounded-full px-4 py-2.5 text-[10px] font-bold text-[#706d63] hover:bg-[#f7f5ef]">Cancel</button>
-          <button type="submit" disabled={saving} className="rounded-full bg-[#e95e25] px-5 py-2.5 text-[10px] font-extrabold text-white hover:bg-[#c94b18] disabled:opacity-60">{saving ? "Saving…" : "Publish update"}</button>
+          <button type="submit" disabled={saving} className="rounded-full bg-[#e95e25] px-5 py-2.5 text-[10px] font-extrabold text-white hover:bg-[#c94b18] disabled:opacity-60">{saving ? "Saving…" : entry ? "Save changes" : "Publish update"}</button>
         </div>
       </form>
     </div>

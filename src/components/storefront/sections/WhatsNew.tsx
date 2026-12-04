@@ -29,8 +29,8 @@ export function WhatsNew() {
   const liveItems: WhatsNewItem[] = (live ?? []).map((item) => ({
     key: item.id,
     tag: item.version || (language === "hi" ? "अपडेट" : "Update"),
-    title: item.title,
-    text: item.description,
+    title: language === "hi" ? item.translations?.hi?.title?.trim() || item.title : item.title,
+    text: language === "hi" ? item.translations?.hi?.description?.trim() || item.description : item.description,
     releasedAt: item.releasedAt,
   }));
 
@@ -50,17 +50,17 @@ export function WhatsNew() {
         {items.map((item) => (
           <article
             key={item.key}
-            className="group relative overflow-hidden rounded-[24px] border border-[#e9c46a]/40 bg-[#ffffff] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(74,36,119,0.14)]"
+            className="group relative overflow-hidden rounded-[24px] border border-[#0e7490]/25 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(23,54,75,0.12)]"
           >
-            <span className="inline-flex rounded-full bg-[#4a2477] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#f6dc9a]">
+            <span className="inline-flex rounded-full bg-gradient-to-r from-[#ffb36b] to-[#ff7c68] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#173b4e]">
               {item.tag}
             </span>
 
-            <h3 className="serif mt-5 text-2xl leading-tight text-[#4a2477]">
+            <h3 className="serif mt-5 text-2xl leading-tight text-[#17364b]">
               {item.title}
             </h3>
 
-            <p className="mt-3 text-sm leading-6 text-[#6e5a86]">
+            <p className="mt-3 text-sm leading-6 text-[#536873]">
               {item.text}
             </p>
 

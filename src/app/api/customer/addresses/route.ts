@@ -3,11 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
 import {
-  cities,
-  countries,
   customerAddresses,
   customers,
-  states,
 } from "@/db/schema";
 import { readSession, SESSION_COOKIE } from "@/lib/otp";
 
@@ -15,10 +12,6 @@ const addressSchema = z.object({
   label: z.string().trim().min(1).max(50),
   addressLine1: z.string().trim().min(3).max(200),
   addressLine2: z.string().trim().max(200).default(""),
-  cityId: z.number().int().positive(),
-  stateId: z.number().int().positive(),
-  countryId: z.number().int().positive(),
-  postalCode: z.string().trim().min(3).max(12).regex(/^[A-Za-z0-9 -]+$/),
 });
 
 const addressIdSchema = z.object({ addressId: z.number().int().positive() });
@@ -72,58 +65,20 @@ async function listAddresses(customerId: number) {
       label: customerAddresses.label,
       addressLine1: customerAddresses.addressLine1,
       addressLine2: customerAddresses.addressLine2,
-      cityId: customerAddresses.cityId,
-      city: cities.name,
-      stateId: customerAddresses.stateId,
-      state: states.name,
-      countryId: customerAddresses.countryId,
-      country: countries.name,
-      postalCode: customerAddresses.postalCode,
       isDefault: customerAddresses.isDefault,
     })
     .from(customerAddresses)
-    .innerJoin(
-      cities,
-      and(eq(cities.id, customerAddresses.cityId), eq(cities.stateId, customerAddresses.stateId)),
-    )
-    .innerJoin(
-      states,
-      and(eq(states.id, customerAddresses.stateId), eq(states.countryId, customerAddresses.countryId)),
-    )
-    .innerJoin(countries, eq(countries.id, customerAddresses.countryId))
     .where(eq(customerAddresses.customerId, customerId))
     .orderBy(asc(customerAddresses.id));
 
-  return rows.map((address) => ({
-    ...address,
-    formattedAddress: [
-      address.addressLine1,
-      address.addressLine2,
-      address.city,
-      address.state,
-      address.country,
-      address.postalCode,
-    ]
-      .filter(Boolean)
-      .join(", "),
-  }));
-}
-
-async function validLocation(input: z.infer<typeof addressSchema>) {
-  const [location] = await getDb()
-    .select({ cityId: cities.id })
-    .from(cities)
-    .innerJoin(states, eq(states.id, cities.stateId))
-    .innerJoin(countries, eq(countries.id, states.countryId))
-    .where(
-      and(
-        eq(cities.id, input.cityId),
-        eq(states.id, input.stateId),
-        eq(countries.id, input.countryId),
-      ),
-    )
-    .limit(1);
-  return Boolean(location);
+  return rows.map((address) => {
+    const addressLine2 = address.addressLine2 ?? "";
+    return {
+      ...address,
+      addressLine2,
+      formattedAddress: [address.addressLine1, addressLine2].filter(Boolean).join(", "),
+    };
+  });
 }
 
 export async function GET(request: NextRequest) {
@@ -146,14 +101,10 @@ export async function POST(request: NextRequest) {
   try {
     input = addressSchema.parse(await request.json());
   } catch {
-    return NextResponse.json({ error: "Enter a complete address and select a valid city, state, and country." }, { status: 400 });
+    return NextResponse.json({ error: "Enter a valid address." }, { status: 400 });
   }
 
   try {
-    if (!(await validLocation(input))) {
-      return NextResponse.json({ error: "The selected city, state, and country do not match." }, { status: 400 });
-    }
-
     const db = getDb();
     const existing = await db
       .select({ id: customerAddresses.id })
@@ -173,10 +124,6 @@ export async function POST(request: NextRequest) {
         label: input.label,
         addressLine1: input.addressLine1,
         addressLine2: input.addressLine2 || null,
-        cityId: input.cityId,
-        stateId: input.stateId,
-        countryId: input.countryId,
-        postalCode: input.postalCode,
         isDefault,
       });
     });

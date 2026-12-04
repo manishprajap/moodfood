@@ -4,14 +4,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
 import {
-  cities,
-  countries,
   customerAddresses,
   customers,
   orderItems,
   orders,
   products,
-  states,
   transactions,
 } from "@/db/schema";
 import { advanceOrderHours } from "@/lib/catalog";
@@ -92,21 +89,8 @@ export async function POST(request: NextRequest) {
       .select({
         addressLine1: customerAddresses.addressLine1,
         addressLine2: customerAddresses.addressLine2,
-        city: cities.name,
-        state: states.name,
-        country: countries.name,
-        postalCode: customerAddresses.postalCode,
       })
       .from(customerAddresses)
-      .innerJoin(
-        cities,
-        and(eq(cities.id, customerAddresses.cityId), eq(cities.stateId, customerAddresses.stateId)),
-      )
-      .innerJoin(
-        states,
-        and(eq(states.id, customerAddresses.stateId), eq(states.countryId, customerAddresses.countryId)),
-      )
-      .innerJoin(countries, eq(countries.id, customerAddresses.countryId))
       .where(
         and(
           eq(customerAddresses.id, input.deliveryAddressId),
@@ -120,10 +104,6 @@ export async function POST(request: NextRequest) {
     const deliveryAddress = [
       savedAddress.addressLine1,
       savedAddress.addressLine2,
-      savedAddress.city,
-      savedAddress.state,
-      savedAddress.country,
-      savedAddress.postalCode,
     ]
       .filter(Boolean)
       .join(", ");

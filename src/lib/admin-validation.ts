@@ -55,6 +55,24 @@ export const productInput = z.object({
       fatGrams: z.number().nonnegative().max(1000),
     })
     .nullable(),
+  translations: z
+    .object({
+      hi: z
+        .object({
+          name: z.string().trim().max(150).optional(),
+          cuisine: z.string().trim().max(80).optional(),
+          description: z.string().trim().max(2000).optional(),
+          badge: z.string().trim().max(80).optional(),
+          ingredients: z.string().trim().max(5000).optional(),
+          storageInstructions: z.string().trim().max(2000).optional(),
+          allergenAdvice: z.string().trim().max(2000).optional(),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict()
+    .nullable()
+    .optional(),
   isActive: z.boolean(),
 });
 
@@ -73,6 +91,13 @@ export const categoryInput = z.object({
     .min(2)
     .max(100)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens."),
+  translations: z
+    .object({
+      hi: z.object({ name: z.string().trim().max(80).optional() }).strict().optional(),
+    })
+    .strict()
+    .nullable()
+    .optional(),
 });
 
 export const subcategoryInput = categoryInput.extend({

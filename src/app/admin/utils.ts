@@ -1,6 +1,8 @@
 import { AMOUNT_IN_PAISE, SUCCESS_STATUSES } from "./constants";
 import type { RequestResult } from "./types";
 
+export const ADMIN_SESSION_EXPIRED_EVENT = "moodfood-admin-session-expired";
+
 export const money = (value: number) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -31,6 +33,7 @@ export function makeSlug(value: string) {
 export async function requestJson<T>(url: string, init?: RequestInit): Promise<RequestResult<T>> {
   const response = await fetch(url, {
     ...init,
+    credentials: init?.credentials ?? "include",
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
 
@@ -45,6 +48,13 @@ export async function requestJson<T>(url: string, init?: RequestInit): Promise<R
   }
 
   if (!response.ok) {
+    if (response.status === 401 && url.startsWith("/api/admin/") && url !== "/api/admin/login") {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event(ADMIN_SESSION_EXPIRED_EVENT));
+      }
+      throw new Error("Your admin session has expired. Please sign in again.");
+    }
+
     const details = result.details ?? result.issues;
     const detailText =
       typeof details === "string" ? details : details ? JSON.stringify(details) : "";

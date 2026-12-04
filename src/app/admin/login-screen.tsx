@@ -22,7 +22,7 @@ export function LoginScreen({
   onSubmit,
 }: LoginScreenProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f5ef] px-4 py-8">
+    <main className="admin-workspace flex min-h-screen items-center justify-center bg-[#f7f5ef] px-4 py-8">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#28271f] text-xl font-bold text-white">

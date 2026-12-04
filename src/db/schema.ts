@@ -1,5 +1,6 @@
 import {
   boolean,
+  bigint,
   datetime,
   decimal,
   index,
@@ -12,18 +13,28 @@ import {
   uniqueIndex,
   varchar,
 } from "drizzle-orm/mysql-core";
+import type {
+  AboutUsTranslations,
+  CategoryTranslations,
+  ProductTranslations,
+  WhatsNewTranslations,
+} from "../lib/localized-content";
 
 export const customers = mysqlTable(
   "customers",
   {
     id: int("id").autoincrement().primaryKey(),
     name: varchar("name", { length: 120 }),
+    email: varchar("email", { length: 254 }),
     phone: varchar("phone", { length: 16 }).notNull(),
     address: text("address"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
   },
-  (table) => [uniqueIndex("customers_phone_unique").on(table.phone)],
+  (table) => [
+    uniqueIndex("customers_phone_unique").on(table.phone),
+    uniqueIndex("customers_email_unique").on(table.email),
+  ],
 );
 
 export const otpChallenges = mysqlTable(
@@ -48,6 +59,7 @@ export const categories = mysqlTable(
     id: int("id").autoincrement().primaryKey(),
     name: varchar("name", { length: 80 }).notNull(),
     slug: varchar("slug", { length: 100 }).notNull(),
+    translations: json("translations").$type<CategoryTranslations | null>(),
     sortOrder: int("sort_order").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -98,6 +110,7 @@ export const products = mysqlTable(
       carbohydratesGrams: number;
       fatGrams: number;
     } | null>(),
+    translations: json("translations").$type<ProductTranslations | null>(),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
@@ -338,10 +351,10 @@ export const customerAddresses = mysqlTable(
     label: varchar("label", { length: 50 }).notNull().default("Home"),
     addressLine1: varchar("address_line_1", { length: 200 }).notNull(),
     addressLine2: varchar("address_line_2", { length: 200 }),
-    cityId: int("city_id").notNull(),
-    stateId: int("state_id").notNull(),
-    countryId: int("country_id").notNull(),
-    postalCode: varchar("postal_code", { length: 12 }).notNull(),
+    cityId: int("city_id"),
+    stateId: int("state_id"),
+    countryId: int("country_id"),
+    postalCode: varchar("postal_code", { length: 12 }),
     isDefault: boolean("is_default").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
@@ -355,19 +368,23 @@ export const customerAddresses = mysqlTable(
 export const carts = mysqlTable(
   "carts",
   {
-    id: int("id").autoincrement().primaryKey(),
-    userId: int("user_id"), // nullable (guest carts)
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+    userId: bigint("user_id", { mode: "number", unsigned: true }),
+    sessionToken: varchar("session_token", { length: 64 }),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
   },
-  (table) => [index("carts_user_idx").on(table.userId)],
+  (table) => [
+    index("carts_user_idx").on(table.userId),
+    uniqueIndex("carts_session_token_unique").on(table.sessionToken),
+  ],
 );
 
 export const cartDetails = mysqlTable(
   "cart_details",
   {
     id: int("id").autoincrement().primaryKey(),
-    cartId: int("cart_id")
+    cartId: bigint("cart_id", { mode: "number", unsigned: true })
       .notNull()
       .references(() => carts.id, { onDelete: "cascade" }),
     productId: int("product_id").notNull(),
@@ -409,6 +426,7 @@ export const cmsAboutUs = mysqlTable(
     title: varchar("title", { length: 150 }).notNull(),
     body: text("body").notNull(),
     imageUrl: varchar("image_url", { length: 500 }),
+    translations: json("translations").$type<AboutUsTranslations | null>(),
     displayOrder: int("display_order").default(0).notNull(),
     isActive: boolean("is_active").default(true).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -438,6 +456,7 @@ export const whatsNew = mysqlTable(
     id: int("id").autoincrement().primaryKey(),
     title: varchar("title", { length: 255 }).notNull(),
     description: text("description").notNull(),
+    translations: json("translations").$type<WhatsNewTranslations | null>(),
     version: varchar("version", { length: 50 }),
     releasedAt: timestamp("released_at").defaultNow().notNull(),
     isPublished: boolean("is_published").default(true).notNull(),

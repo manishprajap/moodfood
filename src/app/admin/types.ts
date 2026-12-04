@@ -1,4 +1,9 @@
 import type { Product } from "@/lib/catalog";
+import type {
+  CategoryTranslations,
+  ProductTranslations,
+  WhatsNewTranslations,
+} from "@/lib/localized-content";
 export type ProfileTab = "profile" | "password";
 export type ProductFields = {
   name: string;
@@ -20,7 +25,10 @@ export type ProductFields = {
   isActive: boolean;
 };
 
-export type ProductRecord = ProductFields & Pick<Product, "nutrition"> & { id: number };
+export type ProductRecord = ProductFields & Pick<Product, "nutrition"> & {
+  id: number;
+  translations: ProductTranslations | null;
+};
 
 export type OrderRecord = {
   id: number;
@@ -50,6 +58,7 @@ export type CategoryRecord = {
   id: number;
   name: string;
   slug: string;
+  translations: CategoryTranslations | null;
   sortOrder: number;
   isActive: boolean;
 };
@@ -122,6 +131,7 @@ export type WhatsNewRecord = {
   id: number;
   title: string;
   description: string;
+  translations: WhatsNewTranslations | null;
   version: string | null;
   releasedAt: string;
   isPublished: boolean;

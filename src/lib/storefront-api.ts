@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { Product } from "@/lib/catalog";
+import type {
+  AboutUsTranslations,
+  CategoryTranslations,
+  WhatsNewTranslations,
+} from "@/lib/localized-content";
 
 /* ---------- Types returned by your API routes ---------- */
 export type Promotion = { title: string; code: string | null; message: string };
@@ -9,6 +14,7 @@ export type WhatsNewEntry = {
   id: number;
   description: string;
   title: string;
+  translations: WhatsNewTranslations | null;
   version: string | null;
   releasedAt: string;
   isPublished: boolean;
@@ -17,9 +23,14 @@ export type AboutUsEntry = {
   id: number;
   title: string;
   body: string;
+  translations: AboutUsTranslations | null;
   imageUrl: string | null;
   order: number;
   active: boolean;
+};
+export type StorefrontCategory = {
+  name: string;
+  translations: CategoryTranslations | null;
 };
 export type WhyUsEntry = {
   id: number;
@@ -46,6 +57,12 @@ export type WhatsAppNotificationStatus = "sent" | "not_opted_in" | "not_configur
 
 export type CustomerProfile = {
   name: string;
+};
+
+export type RegisterCustomerInput = {
+  name: string;
+  email: string;
+  phone: string;
 };
 
 export type CustomerOrderStatus =
@@ -81,16 +98,9 @@ export type CustomerAddressInput = {
   label: string;
   addressLine1: string;
   addressLine2: string;
-  cityId: number;
-  stateId: number;
-  countryId: number;
-  postalCode: string;
 };
 export type CustomerAddress = CustomerAddressInput & {
   id: number;
-  city: string;
-  state: string;
-  country: string;
   formattedAddress: string;
   isDefault: boolean;
 };
@@ -155,7 +165,7 @@ async function deleteJson<T extends object>(url: string, body: unknown) {
 /* ---------- Database-backed endpoints ---------- */
 export const api = {
   products: (signal?: AbortSignal) =>
-    getJson<{ products: Product[]; categories: string[] }>("/api/products", signal),
+    getJson<{ products: Product[]; categories: StorefrontCategory[] }>("/api/products", signal),
 
   searchProducts: (query: string, signal?: AbortSignal) =>
     getJson<{ products: Product[] }>(`/api/products/search?q=${encodeURIComponent(query)}`, signal).then((r) => r.products),
@@ -227,6 +237,9 @@ export const api = {
 
   verifyOtp: (phone: string, code: string) =>
     postJson<{ verified?: boolean; message?: string }>("/api/auth/verify-otp", { phone, code }),
+
+  registerCustomer: (input: RegisterCustomerInput) =>
+    postJson<{ message?: string; error?: string }>("/api/customer/register", input),
 };
 
 /* ---------- Tiny stale-while-revalidate hook ---------- */

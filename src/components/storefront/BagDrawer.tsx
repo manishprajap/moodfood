@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { advanceOrderHours, formatPrice, minimumOrderGrams } from "@/lib/catalog";
 import {
   api,
@@ -21,6 +22,12 @@ import { d, minimumDeliveryDateTimeLocal } from "./utils";
 
 const input =
   "rounded-lg border border-[#e9e1ef] bg-white px-3 py-2.5 text-xs outline-none transition focus:border-[#712a82] focus:shadow-[0_0_0_3px_rgba(113,42,130,0.12)]";
+
+const errorBox =
+  "anim-shake rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-bold leading-4 text-red-600";
+
+// A paid but unverified order must survive leaving the page.
+const PENDING_PAYMENT_KEY = "pendingRazorpayPayment";
 
 type RazorpaySuccess = {
   razorpay_order_id: string;
@@ -95,11 +102,13 @@ function openRazorpayCheckout(
   });
 }
 
-export function BagDrawer() {
+export function BagPage() {
   const {
-    t, language, bag, bagItems, bagCount, bagGrams, bagTotal, updateBag,
-    bagOpen, setBagOpen, signedInPhone, sessionLoading, setAccountOpen,
+    t, language, bag, bagItems, bagGrams, bagTotal, updateBag,
+    bagLoading, bagPersistenceError, retryBagPersistence,
+    signedInPhone, sessionLoading, setAccountOpen,
   } = useStorefront();
+  const router = useRouter();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "razorpay">("cod");
   const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
@@ -117,6 +126,23 @@ export function BagDrawer() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [whatsappNotice, setWhatsappNotice] = useState(false);
+
+  // Count distinct products, not total quantity.
+  const itemCount = bagItems.length;
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem(PENDING_PAYMENT_KEY);
+      if (!saved) return;
+      setPendingPayment(JSON.parse(saved) as PendingPayment);
+      setPaymentMethod("razorpay");
+      setDeliveryAt(minimumDeliveryDateTimeLocal());
+      setAddressesLoading(true);
+      setCheckoutOpen(true);
+    } catch {
+      // Storage unavailable or unreadable: nothing to restore.
+    }
+  }, []);
 
   useEffect(() => {
     const resumeCheckout = () => {
@@ -151,15 +177,6 @@ export function BagDrawer() {
   }, []);
 
   useEffect(() => {
-    if (!bagOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [bagOpen]);
-
-  useEffect(() => {
     if (!signedInPhone || !checkoutOpen) return;
 
     const controller = new AbortController();
@@ -183,15 +200,23 @@ export function BagDrawer() {
         if (!controller.signal.aborted) setError(t.profile.addressesLoadError);
       });
     Promise.all([profileRequest, addressesRequest]).finally(() => {
-        if (!controller.signal.aborted) setAddressesLoading(false);
-      });
+      if (!controller.signal.aborted) setAddressesLoading(false);
+    });
 
     return () => controller.abort();
   }, [checkoutOpen, signedInPhone, t.checkout.profileLoadError, t.profile.addressesLoadError]);
 
-  if (!bagOpen) return null;
-
   const minimumReached = bagGrams >= minimumOrderGrams;
+
+  function rememberPendingPayment(pending: PendingPayment | null) {
+    setPendingPayment(pending);
+    try {
+      if (pending) window.sessionStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify(pending));
+      else window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+    } catch {
+      // Storage unavailable: keep it in memory only.
+    }
+  }
 
   function startCheckout() {
     if (!minimumReached) return;
@@ -213,7 +238,7 @@ export function BagDrawer() {
     invoiceStatus?: WhatsAppNotificationStatus,
   ) {
     setPlacedOrderNumber(orderNumber);
-    setPendingPayment(null);
+    rememberPendingPayment(null);
     setCheckoutOpen(false);
     setError("");
     setWhatsappUpdatesOptIn(false);
@@ -226,6 +251,7 @@ export function BagDrawer() {
       ),
     );
     for (const product of bagItems) updateBag(product.id, -bag[product.id]);
+    window.scrollTo({ top: 0 });
   }
 
   async function verifyPayment(pending: PendingPayment) {
@@ -303,7 +329,7 @@ export function BagDrawer() {
           theme: { color: "#712a82" },
         });
         const pending = { orderNumber: data.orderNumber, response: payment };
-        setPendingPayment(pending);
+        rememberPendingPayment(pending);
         await verifyPayment(pending);
         return;
       }
@@ -336,43 +362,52 @@ export function BagDrawer() {
     }
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <button type="button" className="anim-fade-in absolute inset-0 bg-[#35153b]/50 backdrop-blur-[2px]" onClick={() => setBagOpen(false)} aria-label={t.aria.closeShoppingBag} />
-      <aside className="anim-slide-right relative flex h-full w-full max-w-[440px] flex-col overflow-y-auto overscroll-contain bg-[#fff] shadow-2xl" aria-label={t.aria.shoppingBag}>
-        <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-[#e9e1ef] bg-white px-5 py-5 sm:px-7">
-          <div>
-            <p className="serif text-2xl">{t.bag.title}</p>
-            <p className="mt-1 text-[11px] text-[#766b7d]">{bagCount} {bagCount === 1 ? t.bag.item : t.bag.items}</p>
-          </div>
-          <button type="button" onClick={() => setBagOpen(false)} aria-label={t.bag.close} className="grid h-9 w-9 place-items-center rounded-full border border-[#e9e1ef] transition hover:rotate-90 hover:bg-[#f5f0f8]"><X size={17} /></button>
-        </div>
+  const showSummary = bagItems.length > 0 && !placedOrderNumber;
 
-        <div className="flex-none px-5 py-4 sm:px-7">
+  return (
+    <main className="mx-auto min-h-screen w-full max-w-5xl px-5 py-8 sm:px-7" aria-label={t.aria.shoppingBag}>
+      {bagPersistenceError && (
+        <div role="alert" className={`${errorBox} mb-4 flex items-center justify-between gap-3`}>
+          <span>{bagPersistenceError}</span>
+          <button type="button" onClick={() => void retryBagPersistence()} className="shrink-0 underline underline-offset-2">
+            Retry
+          </button>
+        </div>
+      )}
+      <header className="flex items-center gap-4 border-b border-[#e9e1ef] pb-5">
+        <button type="button" onClick={() => router.push("/")} aria-label={t.checkout.continueShopping} className="grid h-9 w-9 place-items-center rounded-full border border-[#e9e1ef] transition hover:bg-[#f5f0f8]">
+          <ArrowLeft size={17} />
+        </button>
+        <div>
+          <h1 className="serif" style={{ fontSize: "clamp(1.75rem, 3vw, 2.25rem)", lineHeight: 1.05 }}>{t.bag.title}</h1>
+          <p className="mt-1 text-[11px] text-[#766b7d]">{itemCount} {itemCount === 1 ? t.bag.item : t.bag.items}</p>
+        </div>
+      </header>
+
+      <div className={showSummary ? "grid items-start gap-8 py-6 lg:grid-cols-[1fr_420px]" : "py-6"}>
+        <section>
           {placedOrderNumber ? (
-            <div className="grid h-full content-center justify-items-center text-center">
+            <div className="grid justify-items-center py-16 text-center">
               <span className="grid h-16 w-16 place-items-center rounded-full bg-[#eef5e9] text-[#637544]"><Check size={26} /></span>
               <h2 className="serif mt-5 text-2xl">{t.checkout.orderPlaced}</h2>
               <p className="mt-2 text-sm text-[#766b7d]">
                 {t.checkout.orderPlacedMessage.replace("{orderNumber}", placedOrderNumber)}
               </p>
               {whatsappNotice && (
-                <p className="mt-3 text-xs text-[#815287]" role="status">{t.checkout.whatsappUnavailable}</p>
+                <p className="mt-3 text-xs font-bold text-red-600" role="status">{t.checkout.whatsappUnavailable}</p>
               )}
-              <button
-                type="button"
-                onClick={() => { setPlacedOrderNumber(null); setCheckoutOpen(false); setBagOpen(false); }}
-                className="btn-shine mt-6 rounded-full bg-[#712a82] px-5 py-3 text-xs font-bold text-white"
-              >
+              <button type="button" onClick={() => router.push("/")} className="btn-shine mt-6 rounded-full bg-[#712a82] px-5 py-3 text-xs font-bold text-white">
                 {t.checkout.continueShopping}
               </button>
             </div>
+          ) : bagLoading ? (
+            <p role="status" className="py-16 text-center text-sm text-[#766b7d]">Loading your saved bag…</p>
           ) : bagItems.length === 0 ? (
-            <div className="grid h-full content-center justify-items-center text-center">
+            <div className="grid justify-items-center py-16 text-center">
               <span className="anim-float grid h-16 w-16 place-items-center rounded-full bg-[#f4eff7] text-[#712a82]"><ShoppingBag size={24} /></span>
               <p className="serif mt-5 text-2xl">{t.bag.emptyTitle}</p>
               <p className="mt-2 text-xs text-[#766b7d]">{t.bag.emptyDescription}</p>
-              <button type="button" onClick={() => setBagOpen(false)} className="btn-shine mt-6 rounded-full bg-[#712a82] px-5 py-3 text-xs font-bold text-white transition hover:-translate-y-0.5 active:scale-95">{t.bag.exploreMenu}</button>
+              <button type="button" onClick={() => router.push("/")} className="btn-shine mt-6 rounded-full bg-[#712a82] px-5 py-3 text-xs font-bold text-white transition hover:-translate-y-0.5 active:scale-95">{t.bag.exploreMenu}</button>
             </div>
           ) : (
             <div className="divide-y divide-[#e9e1ef]">
@@ -385,9 +420,9 @@ export function BagDrawer() {
                       <p className="truncate text-sm font-bold">{display.name}</p>
                       <p className="mt-1 text-[10px] text-[#766b7d]">{product.pack} · {formatPrice(product.price)}</p>
                       <div className="mt-2 flex w-fit items-center gap-3 rounded-full border border-[#e9e1ef] px-2 py-1">
-                        <button type="button" className="transition active:scale-75" onClick={() => updateBag(product.id, -1)} aria-label={`${t.menu.removeOne} ${display.name}`}><Minus size={12} /></button>
+                        <button type="button" disabled={Boolean(pendingPayment)} className="transition active:scale-75" onClick={() => updateBag(product.id, -1)} aria-label={`${t.menu.removeOne} ${display.name}`}><Minus size={12} /></button>
                         <span key={bag[product.id]} className="anim-bump text-[11px] font-bold">{bag[product.id]}</span>
-                        <button type="button" className="transition active:scale-75" onClick={() => updateBag(product.id, 1)} aria-label={`${t.menu.addOne} ${display.name}`}><Plus size={12} /></button>
+                        <button type="button" disabled={Boolean(pendingPayment)} className="transition active:scale-75" onClick={() => updateBag(product.id, 1)} aria-label={`${t.menu.addOne} ${display.name}`}><Plus size={12} /></button>
                       </div>
                     </div>
                     <span className="text-xs font-bold">{formatPrice(product.price * bag[product.id])}</span>
@@ -396,15 +431,15 @@ export function BagDrawer() {
               })}
             </div>
           )}
-        </div>
+        </section>
 
-        {bagItems.length > 0 && !placedOrderNumber && (
-          <div className="shrink-0 border-t border-[#e9e1ef] bg-[#fff] px-5 py-5 sm:px-7">
+        {showSummary && (
+          <aside className="rounded-2xl border border-[#e9e1ef] bg-white p-5 lg:sticky lg:top-6">
             <div className="mb-3 flex justify-between text-sm">
               <span className="text-[#766b7d]">{t.bag.subtotal}</span>
               <span key={bagTotal} className="anim-bump font-bold">{formatPrice(bagTotal)}</span>
             </div>
-            <p className={`mb-4 flex items-center gap-2 text-[11px] ${minimumReached ? "text-[#637544]" : "text-[#897b90]"}`}>
+            <p className={`mb-4 flex items-center gap-2 ${minimumReached ? "text-[11px] text-[#637544]" : "text-xs font-bold text-red-600"}`}>
               {minimumReached ? <Check size={14} className="anim-pop-in" /> : <ArrowLeft size={14} />}
               {minimumReached
                 ? t.bag.minimumReached
@@ -419,7 +454,7 @@ export function BagDrawer() {
                   onCancel={() => { setAddingAddress(false); setError(""); }}
                   saving={submitting}
                 />
-                {error && <p role="alert" className="anim-shake rounded-lg bg-[#fbefeb] px-3 py-2 text-[10px] leading-4 text-[#815287]">{error}</p>}
+                {error && <p role="alert" className={errorBox}>{error}</p>}
               </div>
             ) : (
               <form onSubmit={placeOrder} className="anim-fade-up grid gap-3">
@@ -438,7 +473,7 @@ export function BagDrawer() {
                   {addressesLoading ? (
                     <p className="rounded-lg bg-[#f9f6fb] px-3 py-2.5 text-[10px] text-[#766b7d]">{t.checkout.addressesLoading}</p>
                   ) : addresses.length === 0 ? (
-                    <p className="rounded-lg bg-[#f9f6fb] px-3 py-2.5 text-[10px] text-[#766b7d]">{t.checkout.noSavedAddresses}</p>
+                    <p className="rounded-lg bg-red-50 px-3 py-2.5 text-xs font-bold text-red-600">{t.checkout.noSavedAddresses}</p>
                   ) : addresses.map((address) => (
                     <label key={address.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-[#e9e1ef] px-3 py-2.5 text-[10px] text-[#51465a]">
                       <input
@@ -498,7 +533,7 @@ export function BagDrawer() {
                     </label>
                   ))}
                 </fieldset>
-                {error && <p role="alert" className="anim-shake rounded-lg bg-[#fbefeb] px-3 py-2 text-[10px] leading-4 text-[#815287]">{error}</p>}
+                {error && <p role="alert" className={errorBox}>{error}</p>}
                 <button type="submit" disabled={submitting} className="btn-shine mt-1 flex w-full items-center justify-center gap-2 rounded-full bg-[#712a82] py-3.5 text-xs font-extrabold text-white transition hover:bg-[#54205c] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60">
                   {submitting
                     ? pendingPayment ? t.checkout.paymentVerificationProcessing
@@ -510,14 +545,17 @@ export function BagDrawer() {
                 <p className="text-center text-[10px] leading-4 text-[#766b7d]">{t.checkout.confirmation}</p>
               </form>
             ) : (
-              <button type="button" onClick={startCheckout} disabled={!minimumReached || sessionLoading} className={`btn-shine flex w-full items-center justify-center gap-2 rounded-full bg-[#712a82] py-3.5 text-xs font-extrabold text-white transition hover:bg-[#54205c] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#b9a7c2] ${minimumReached ? "anim-glow" : ""}`}>
-                {sessionLoading ? t.checkout.sessionChecking : t.checkout.addDeliveryDetails} <ArrowRight size={15} />
-              </button>
+              <>
+                {error && <p role="alert" className={`mb-3 ${errorBox}`}>{error}</p>}
+                <button type="button" onClick={startCheckout} disabled={!minimumReached || sessionLoading} className={`btn-shine flex w-full items-center justify-center gap-2 rounded-full bg-[#712a82] py-3.5 text-xs font-extrabold text-white transition hover:bg-[#54205c] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#b9a7c2] ${minimumReached ? "anim-glow" : ""}`}>
+                  {sessionLoading ? t.checkout.sessionChecking : t.checkout.addDeliveryDetails} <ArrowRight size={15} />
+                </button>
+                <p className="mt-3 text-center text-xs font-bold leading-4 text-red-600">{t.checkout.advanceNotice.replace("{hours}", String(advanceOrderHours))}</p>
+              </>
             )}
-            {!checkoutOpen && <p className="mt-3 text-center text-[10px] leading-4 text-[#766b7d]">{t.checkout.advanceNotice.replace("{hours}", String(advanceOrderHours))}</p>}
-          </div>
+          </aside>
         )}
-      </aside>
-    </div>
+      </div>
+    </main>
   );
 }

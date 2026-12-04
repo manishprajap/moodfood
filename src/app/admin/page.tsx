@@ -23,7 +23,7 @@ import type {
   TransactionRecord,
 } from "./types";
 import { ErrorBanner } from "./ui";
-import { requestJson } from "./utils";
+import { ADMIN_SESSION_EXPIRED_EVENT, requestJson } from "./utils";
 import { LoginScreen } from "./login-screen";
 import WhyUsSection from "./sections/WhyUsSection";
 import AboutUsSection from "./sections/AboutUsSection";
@@ -110,6 +110,22 @@ export default function AdminPage() {
     };
   }, [loadAdminData]);
 
+  useEffect(() => {
+    const handleExpiredSession = () => {
+      setAuthenticated(false);
+      setPassword("");
+      setProducts([]);
+      setCategories([]);
+      setOrders([]);
+      setPromotions([]);
+      setTransactions([]);
+      setError("Your admin session has expired. Please sign in again.");
+    };
+
+    window.addEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleExpiredSession);
+    return () => window.removeEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleExpiredSession);
+  }, []);
+
   // Optional: support deep links like /admin?section=Profile&tab=password
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -158,7 +174,7 @@ export default function AdminPage() {
 
   if (authenticated === null) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f7f5ef] text-sm text-[#747166]">
+      <main className="admin-workspace grid min-h-screen place-items-center bg-[#f7f5ef] text-sm text-[#747166]">
         <p>Opening your workspace…</p>
       </main>
     );
@@ -205,7 +221,7 @@ export default function AdminPage() {
       )}
 
       {section === "Categories" && (
-        <CategoriesSection categories={categories} products={products} setCategories={setCategories} setError={setError} />
+        <CategoriesSection categories={categories} products={products} setCategories={setCategories} setProducts={setProducts} setError={setError} />
       )}
 
       {section === "Orders" && <OrdersSection orders={orders} setOrders={setOrders} setError={setError} />}
